@@ -1,0 +1,1 @@
+import"./chunk-CoU9awdX.js";import"./chunk-D7TTnVKH.js";import{u as $}from"./main-S2Y5FWLA.js";export{$ as RegistroComponent};
