@@ -1,1 +1,0 @@
-import"./chunk-ClZ6yoUe.js";import{r as G}from"./main-G2ITHIMA.js";export{G as RegistroComponent};
