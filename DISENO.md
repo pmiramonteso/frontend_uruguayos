@@ -69,6 +69,15 @@ y botones de acción con el atributo `acciones`). Piezas en `src/styles.scss`: `
 `.fila-admin` (listas), `.formulario-admin` (altas y ediciones), `.etiqueta`, `.boton-pequeno`,
 `.boton-peligro`.
 
+## Imagen para compartir y SEO
+
+- Imagen al compartir (og:image): `src/assets/img/og-uruguayos-en-espana.jpg` (1200×630). Su plantilla es
+  `scripts/imagen-compartir.html`: se abre en Chrome a 1200×630, se captura y se guarda como JPG.
+  Si se cambia, mejor con un nombre de archivo nuevo (Facebook y WhatsApp guardan la anterior en caché).
+- Títulos y descripciones de las páginas públicas: `src/app/seo-paginas.json`.
+- `npm run seo` (tras `ng build`; en el despliegue va solo) genera `/paginas/<ruta>.html` con las
+  etiquetas para compartir y los datos de Schema.org de cada página y nota, y el `sitemap.xml`.
+
 ## Imágenes
 
 Los originales de `src/assets/img` no se tocan. Las variantes AVIF/WebP para `srcset` se

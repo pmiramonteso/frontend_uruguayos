@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- Imagen para compartir (og:image) de 1200x630. Para regenerarla: abrir este archivo en Chrome con la ventana a 1200x630 y hacer una captura, o ver el procedimiento en DISENO.md. Resultado: src/assets/img/og-uruguayos-en-espana.jpg -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'Bricolage Grotesque'; font-weight: 200 800; src: url('../src/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Newsreader'; font-style: italic; font-weight: 200 800; src: url('../src/fonts/newsreader-latin-wght-italic.woff2') format('woff2'); }
+html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+body { background: #FFFFFF; color: #171717; font-family: 'Bricolage Grotesque', sans-serif; }
+.lienzo { position: relative; width: 1200px; height: 630px; display: grid; grid-template-columns: 680px 520px; border-top: 14px solid #171717; box-sizing: border-box; }
+.texto { padding: 46px 40px 40px 64px; display: flex; flex-direction: column; justify-content: space-between; border-right: 3px solid #171717; }
+.logo { width: 210px; height: auto; display: block; }
+h1 { margin: 0; font-weight: 800; font-size: 122px; line-height: 0.86; letter-spacing: -0.05em; }
+.lema { margin: 18px 0 0; font-family: "Newsreader", serif; font-style: italic; font-size: 34px; line-height: 1.2; }
+.web { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 26px; color: #164E91; }
+.web span { width: 18px; height: 18px; background: #D52B20; display: inline-block; }
+.reticula { display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1.7fr 1fr; }
+.reticula > div { border-bottom: 3px solid #171717; }
+.foto { grid-column: 1 / -1; background: url('../src/assets/img/mate-pato.webp') center 62% / cover; }
+.amarillo { background: #F2C500; border-right: 3px solid #171717; display: flex; align-items: center; justify-content: center; }
+.abajo { display: grid; grid-template-rows: 1fr 1fr; border-bottom: 0 !important; }
+.rojo { background: #D52B20; border-bottom: 3px solid #171717; }
+.sur { background: #F5E9CE; display: flex; align-items: center; padding-left: 22px; font-weight: 800; font-size: 40px; letter-spacing: 0.1em; }
+.sello { position: absolute; left: 1022px; top: 392px; width: 150px; height: 150px; border-radius: 50%; background: #F2C500; border: 3px solid #171717; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center; font-weight: 700; font-size: 17px; line-height: 1.1; transform: rotate(-8deg); }
+.azul-franja { position: absolute; right: 0; top: 0; width: 18px; height: 100%; background: #164E91; }
+</style>
+</head>
+<body>
+<div class="lienzo">
+  <div class="texto">
+    <img class="logo" src="../src/assets/img/logo-uru.png" alt="">
+    <div>
+      <h1>Compartir.</h1>
+      <p class="lema">La comunidad de uruguayos en España</p>
+    </div>
+    <div class="web"><span></span>uruguayosenespanya.com</div>
+  </div>
+  <div class="reticula">
+    <div class="foto"></div>
+    <div class="amarillo">
+      <svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#171717" stroke-width="3.5" stroke-linecap="round"><circle cx="50" cy="50" r="17"/><path d="M50 8v16M50 76v16M8 50h16M76 50h16M20 20l11 11M69 69l11 11M20 80l11-11M69 31l11-11"/></svg>
+    </div>
+    <div class="abajo">
+      <div class="rojo"></div>
+      <div class="sur">SUR</div>
+    </div>
+  </div>
+  <div class="sello">
+    <svg width="34" height="34" viewBox="0 0 32 32" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round"><path d="M10 13c0-2 1.5-3 6-3s6 1 6 3c0 7-2 13-6 13s-6-6-6-13z"/><path d="M18 10l5-8"/><path d="M10.5 15h11"/></svg>
+    <span>Nuestro norte<br>es el Sur</span>
+  </div>
+</div>
+</body>
+</html>

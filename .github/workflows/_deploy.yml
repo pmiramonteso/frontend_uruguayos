@@ -41,6 +41,12 @@ jobs:
       - name: Compilar (${{ vars.BUILD_CONFIG }})
         run: npx ng build --configuration ${{ vars.BUILD_CONFIG }}
 
+      # Un HTML por página pública y por nota, con sus etiquetas para compartir, y el sitemap
+      - name: Páginas para compartir y sitemap
+        env:
+          API_URL: ${{ vars.SITE_URL }}
+        run: node scripts/paginas-seo.mjs
+
       - name: Preparar la rama ${{ env.BRANCH }}
         run: |
           sha=$(git rev-parse HEAD)

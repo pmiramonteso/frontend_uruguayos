@@ -29,5 +29,8 @@ jobs:
       - name: Compilar producción
         run: npx ng build --configuration production
 
+      - name: Páginas para compartir y sitemap
+        run: node scripts/paginas-seo.mjs
+
       - name: Compilar staging
         run: npx ng build --configuration production,staging --output-path dist/staging

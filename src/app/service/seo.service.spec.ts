@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Meta, Title } from '@angular/platform-browser';
 
-import { SeoService } from './seo.service';
+import { IMAGEN_COMPARTIR, SeoService } from './seo.service';
 
 describe('SeoService', () => {
   let service: SeoService;
@@ -27,7 +27,21 @@ describe('SeoService', () => {
   it('sin título usa el nombre del sitio y la descripción por defecto', () => {
     service.setPagina(undefined);
     expect(TestBed.inject(Title).getTitle()).toBe('Uruguayos en España');
-    expect(meta.getTag('name="description"')?.content).toContain('Comunidad de uruguayos en España');
+    expect(meta.getTag('name="description"')?.content).toContain('la comunidad uruguaya en España');
+  });
+
+  it('usa la imagen para compartir por defecto y el tipo website', () => {
+    service.setPagina('Agenda');
+    expect(meta.getTag('property="og:image"')?.content).toBe(IMAGEN_COMPARTIR);
+    expect(meta.getTag('name="twitter:image"')?.content).toBe(IMAGEN_COMPARTIR);
+    expect(meta.getTag('property="og:type"')?.content).toBe('website');
+    expect(meta.getTag('name="twitter:title"')?.content).toBe('Agenda | Uruguayos en España');
+  });
+
+  it('en una nota pone su imagen y el tipo article', () => {
+    service.setPagina('Una nota', 'Resumen', false, { tipo: 'article', imagen: 'https://uruguayosenespanya.com/assets/img/foto.jpg' });
+    expect(meta.getTag('property="og:image"')?.content).toBe('https://uruguayosenespanya.com/assets/img/foto.jpg');
+    expect(meta.getTag('property="og:type"')?.content).toBe('article');
   });
 
   it('marca como noindex las páginas privadas', () => {

@@ -49,15 +49,20 @@ export class BlogDetalleComponent implements OnInit {
       next: blog => {
         if (!blog) {
           this.noEncontrada.set(true);
+          this.seo.setPagina('Nota no encontrada', undefined, true);
           return;
         }
         this.blog.set({ ...blog, categoria: nombreCategoria(blog.categoria), photo: blog.photo ? `${environment.endpoint}assets/img/${blog.photo}` : undefined });
-        this.seo.setPagina(blog.titulo, entradilla(blog.contenido, 155));
+        this.seo.setPagina(blog.titulo, entradilla(blog.contenido, 155), false, {
+          tipo: 'article',
+          imagen: blog.photo ? `${environment.endpoint}assets/img/${blog.photo}` : undefined,
+        });
         if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
       },
       error: err => {
         console.error('Error al obtener la nota', err);
         this.noEncontrada.set(true);
+        this.seo.setPagina('Nota no encontrada', undefined, true);
       },
     });
 
