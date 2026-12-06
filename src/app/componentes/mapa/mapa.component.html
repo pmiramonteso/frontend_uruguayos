@@ -1,116 +1,101 @@
-<section class="relative bg-gradient-to-r from-teal-500 to-blue-400 text-white p-8 rounded-lg shadow-2xl">
-  <!-- Contenedor principal con flex -->
-  <div class="flex flex-col md:flex-row items-center lg:space-x-8 justify-center">
-    <!-- Contenido de texto -->
-    <div class="relative z-10 md:w-2/3 lg:w-1/2 text-center">
-      <h2 class="text-4xl font-extrabold leading-tight mb-4">
-        ¿Dónde encuentro un chivito?
-      </h2>
-      <p class="text-lg mb-6">Organizamos los restaurantes, las panaderías y las tiendas donde puedes encontrar productos y comidas uruguayas.</p>
-    </div>
-    <!-- Imagen 
-    <div class="relative md:w-1/3 lg:w-1/2 mt-8 md:mt-0">
-      <img class="rounded-lg shadow-md lg:max-h-96 object-cover" src="assets/img/mate-primo.jpeg" alt="Eventos Uruguayos" />
-    </div>-->
+<!-- Encabezado -->
+<section class="border-b-[1.5px] border-border">
+  <div class="contenedor pt-10 pb-8 lg:pt-12 lg:pb-10 flex flex-wrap items-end justify-between gap-x-16 gap-y-6">
+    <h1 class="m-0 max-w-[11ch] font-display font-extrabold text-[clamp(3rem,8vw,6.5rem)] leading-[0.88] tracking-[-0.05em]">¿Dónde encuentro un chivito?</h1>
+    @if (cuentas().length) {
+      <dl class="cuentas m-0 flex border-[1.5px] border-border font-display">
+        @for (c of cuentas(); track c.texto; let i = $index) {
+          <div [class.bg-accent]="i === 2">
+            <dt class="order-2 text-[0.9375rem]">{{ c.texto }}</dt>
+            <dd class="m-0 order-1 font-extrabold text-[2.75rem] leading-none" [class.text-primary]="i === 0" [class.text-secondary]="i === 1">{{ c.numero }}</dd>
+          </div>
+        }
+      </dl>
+    }
   </div>
 </section>
 
-<div class="text-black flex items-center justify-center my-20">
-    <div class="container mx-auto p-6">
-      <!-- Contenedor Principal -->
-      <div class="flex flex-col gap-6 lg:flex-row shadow-lg rounded-lg overflow-hidden h-full">
-        <!-- Mapa -->
-        <div id="map" class="h-[auto] lg:h-[600px] lg:w-3/4 w-full flex rounded-t-lg lg:rounded-l-lg lg:rounded-tr-none items-center justify-center relative">
-          <p class="text-gray-300">Mapa Interactivo Aquí</p>
-          <!-- Filtro de Categorías -->
-          <div class="filtro absolute top-4 right-4 bg-white p-4 rounded-lg shadow-lg z-10 max-w-xs">
-            <div class="flex flex-col gap-2">
-              @for (categoria of categorias; track categoria) {
-                <label class="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    (change)="toggleCategoriaSeleccionada(categoria, $event)"
-                    [checked]="categoriasSeleccionadas.includes(categoria)"
-                    class="cursor-pointer"
-                  />
-                  <span>{{ categoria }}</span>
-                </label>
-              }
-            </div>
-          </div>
-        </div>
-
-        <!-- Cards de Negocios -->
-        <div class="card p-6 flex flex-col gap-4 border-t border-gray-100 lg:border-t-0 lg:border-l lg:rounded-r-lg flex-[1] lg:h-[600px] overflow-y-auto grow">
-          <!-- Título -->
-          <h2 class="text-2xl font-semibold text-center mb-4">Negocios</h2>
-
-          @if (!negocios || negocios.length === 0 ){
-            <p>No hay negocios disponibles</p>
-          }
-          <!-- Tarjetas -->
-          @for (negocio of negocios; track negocio.id_negocio) {
-          <div
-          id="card-{{ negocio.id_negocio }}"
-            class="border border-white rounded-lg p-4 shadow-md hover:shadow-lg transition-shadow "
-            [class.bg-gray-100]="negocio.seleccionado"
-            (click)="seleccionarNegocio(negocio); abrirModal(negocio)">
-            <h3 class="text-lg font-bold text-teal-400">{{ negocio.nombre }}</h3>
-            <p class="text-sm text-gray-400 mt-1">Dirección: {{ negocio.direccion }}</p>
-            <p class="text-sm text-gray-500 mt-1">
-              Distancia: {{ negocio.distancia?.toFixed(2) }} km
-            </p>
-          </div>
+<!-- Lista + mapa -->
+<section class="border-b-[1.5px] border-border">
+  <div class="mapa-rejilla">
+    <div class="panel">
+      <div class="p-5 lg:px-6 border-b-[1.5px] border-border flex flex-col gap-3.5">
+        <label class="campo">Buscar por nombre o ciudad
+          <input type="search" placeholder="Ej.: Castelldefels" [value]="busqueda()" (input)="buscar($any($event.target).value)">
+        </label>
+        <div role="group" aria-label="Categorías" class="flex flex-wrap gap-2">
+          @for (f of filtros(); track f.clave) {
+            <button type="button" class="chip" [attr.aria-pressed]="categoriaActiva() === f.clave" (click)="elegirCategoria(f.clave)">{{ f.texto }}</button>
           }
         </div>
       </div>
+      <p class="solo-lector" aria-live="polite">{{ visibles().length }} negocios</p>
+      <ul class="lista m-0 p-0 list-none">
+        @for (n of visibles(); track n.id_negocio) {
+          <li>
+            <button type="button" [id]="'negocio-' + n.id_negocio" class="negocio" [class.activo]="seleccionado()?.id_negocio === n.id_negocio"
+                    (click)="seleccionar(n)">
+              <span aria-hidden="true" class="marca" [style.background]="colorCategoria(n.categoria)"></span>
+              <span class="flex flex-col gap-1 min-w-0 text-left">
+                <strong class="font-display text-xl leading-tight">{{ n.nombre }}</strong>
+                <span class="font-display text-sm text-muted-foreground">{{ textoCategoria(n.categoria) }} · {{ n.ciudad }}</span>
+              </span>
+              @if (distanciaTexto(n)) {
+                <span class="ml-auto shrink-0 font-display text-sm text-muted-foreground">{{ distanciaTexto(n) }}</span>
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="p-6 font-lectura text-lg text-muted-foreground">No hay negocios que coincidan con la búsqueda.</li>
+        }
+      </ul>
     </div>
 
-    @if(mostrarModal) {
-    <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-  <div class="bg-white rounded-lg shadow-lg w-11/12 max-w-md p-6">
-    <!-- Título -->
-    <h2 class="text-xl font-semibold mb-4">{{ negocioSeleccionado?.nombre }}</h2>
+    <div class="contenedor-mapa">
+      <div id="map" role="region" aria-label="Mapa de negocios uruguayos en España"></div>
+      @if (errorMapa()) {
+        <p class="absolute inset-0 m-0 flex items-center justify-center p-6 text-center font-lectura text-lg bg-muted">No se ha podido cargar el mapa. La lista de negocios sigue disponible.</p>
+      }
+      <button type="button" class="cerca boton boton-borde bg-surface" (click)="cercaDeMi()">
+        <app-icono nombre="lugar" [tamano]="20" [trazo]="1.75" /> Cerca de mí
+      </button>
 
-    <!-- Contenido del modal -->
-    <div class="card-modal">
-      <p class="text-gray-600 mb-2">{{ negocioSeleccionado?.descripcion }}</p>
-      <p class="text-sm text-gray-500 mb-3">
-        <strong>Dirección:</strong> {{ negocioSeleccionado?.direccion }}
-      </p>
-      <!-- Redes Sociales -->
-      @if(negocioSeleccionado?.tipoRedSocial === 'instagram') {
-        <app-icono nombre="instagram" [tamano]="24" class="text-pink-500" />
+      @if (seleccionado(); as n) {
+        <div class="ficha" role="dialog" aria-labelledby="ficha-titulo">
+          <button type="button" class="ficha-cerrar" aria-label="Cerrar ficha" (click)="cerrarFicha()">
+            <app-icono nombre="cerrar" [tamano]="24" [trazo]="1.75" />
+          </button>
+          <div class="p-5 pr-14 flex flex-col gap-1.5">
+            <span class="categoria" [style.--marca]="colorCategoria(n.categoria)">{{ textoCategoria(n.categoria) }}</span>
+            <h2 id="ficha-titulo" class="m-0 font-display font-bold text-2xl leading-tight">{{ n.nombre }}</h2>
+            @if (n.descripcion) {
+              <p class="m-0 font-lectura text-base leading-snug">{{ n.descripcion }}</p>
+            }
+            @if (n.direccion) {
+              <p class="m-0 font-display text-[0.9375rem] leading-snug text-muted-foreground">{{ n.direccion }}</p>
+            }
+          </div>
+          <div class="flex border-t-[1.5px] border-border font-display font-semibold">
+            <a [href]="comoLlegar(n)" target="_blank" rel="noopener" class="flex-1 p-3.5 text-center no-underline bg-primary text-primary-foreground hover:bg-primary-hover">Cómo llegar</a>
+            @if (n.urlRedSocial) {
+              <a [href]="n.urlRedSocial" target="_blank" rel="noopener" class="flex-1 p-3.5 text-center no-underline text-foreground border-l-[1.5px] border-border hover:bg-accent">{{ textoRed(n) }}</a>
+            }
+          </div>
+        </div>
       }
-      @if(negocioSeleccionado?.tipoRedSocial === 'twitter') {
-        <app-icono nombre="x" [tamano]="24" class="text-blue-400" />
-      }
-      @if(negocioSeleccionado?.tipoRedSocial === 'facebook') {
-        <app-icono nombre="facebook" [tamano]="24" class="text-blue-600" />
-      }
-      @if(negocioSeleccionado?.tipoRedSocial === 'youtube') {
-        <app-icono nombre="youtube" [tamano]="24" class="text-red-500" />
-      }
-      @if(negocioSeleccionado?.tipoRedSocial === 'pagina_web') {
-        <app-icono nombre="mundo" [tamano]="24" class="text-green-500" />
-      }
-
-      <a [href]="$safeNavigationMigration(negocioSeleccionado?.urlRedSocial)" target="_blank" class="text-blue-400 underline">
-        {{ negocioSeleccionado?.urlRedSocial }}
-      </a>
     </div>
-
-    <!-- Botón de cierre -->
-    <button
-      (click)="cerrarModal()"
-      class="mt-6 w-full bg-teal-500 text-white py-2 px-4 rounded-lg hover:bg-teal-600 transition"
-    >
-      Cerrar
-    </button>
   </div>
-</div>
-}
-</div>
+</section>
+
+<!-- Sumar un negocio -->
+<section class="bg-accent border-b-[1.5px] border-border">
+  <div class="contenedor py-9 lg:py-10 flex flex-wrap items-center justify-between gap-x-12 gap-y-5">
+    <div class="flex flex-col gap-1.5">
+      <strong class="font-display text-[1.75rem] lg:text-[2.125rem] tracking-[-0.02em] leading-tight">¿Tienes un negocio uruguayo?</strong>
+      <span class="font-lectura text-lg">Restaurante, panadería, tienda o carnicería: súmalo al mapa para que la comunidad lo encuentre.</span>
+    </div>
+    <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="boton boton-oscuro w-full sm:w-auto">Sumar mi negocio</a>
+  </div>
+</section>
+
 <app-footer></app-footer>
-
-

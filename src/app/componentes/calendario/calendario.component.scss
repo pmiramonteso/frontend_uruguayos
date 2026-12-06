@@ -1,197 +1,206 @@
-full-calendar {
-  display: block;
-  max-width: 1200px;
-  margin: auto;
-}
+:host { display: block; }
 
-.capitalize-first::first-letter {
-  text-transform: uppercase;
+/* Selector de vista (Lista / Calendario, Mes / Semana) */
+.vista {
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font: 600 1rem var(--font-display);
+  cursor: pointer;
 }
+.vista + .vista { border-left: 1.5px solid var(--color-border); }
+.vista:hover { background: var(--color-accent); }
+.vista[aria-pressed='true'] { background: var(--color-foreground); color: var(--color-background); }
 
-:host ::ng-deep .fc-event {
-  white-space: normal !important;
-  font-size: 16px;
+/* Botones ← Hoy → */
+.control {
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 1.375rem;
+  cursor: pointer;
 }
+.control:hover { background: var(--color-accent); }
 
-:host {
-  display: block;
-  max-width: 100%;
-  overflow-x: hidden;
+/* Fila de evento, como una entrada: fecha | cartel | texto | lugar */
+.fila {
+  position: relative;
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  grid-template-areas: 'fecha texto' 'fecha lugar';
+  border-bottom: 1.5px solid var(--color-border);
 }
-
-.calendar-container {
-  margin: 0 auto;
-  max-width: 100%;
-  
-  ::ng-deep {
-    .fc-header-toolbar,
-    .fc-footer-toolbar {
-      display: none !important;
-    }
-    .fc {
-      max-width: 100%;
-      
-      .fc-view-harness {
-        height: auto !important;
-        min-height: 500px;
-      }
-      
-      @media (max-width: 768px) {
-        .fc-daygrid-day-frame {
-          min-height: 50px;
-        }
-        
-        .fc-daygrid-day-events {
-          margin: 0;
-        }
-        
-        .fc-event {
-          margin: 1px 0;
-        }
-      }
-    }
+@media (min-width: 768px) {
+  .fila {
+    grid-template-columns: 150px 120px 1fr 240px;
+    grid-template-areas: 'fecha cartel texto lugar';
   }
 }
-
-::ng-deep {
-  // Estilos generales del calendario
-  .fc {
-    .fc-daygrid-day-frame {
-      min-height: 100px;
-    }
-
-    // Estilos para eventos
-    .custom-calendar-event {
-      margin: 1px 0;
-      border: none;
-      border-radius: 4px;
-
-      .event-content {
-        padding: 2px 4px;
-        
-        .event-title {
-          font-size: 14px;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-      }
-
-      // Estilos específicos para móvil
-      @media (max-width: 768px) {
-        height: 8px !important;
-        margin: 1px 0;
-
-        .event-content {
-          display: none; // Ocultar el contenido en móvil
-        }
-
-        &:hover {
-          height: auto !important;
-          
-          .event-content {
-            display: block; // Mostrar contenido al hacer hover
-            padding: 2px 4px;
-            
-            .event-title {
-              font-size: 12px;
-              white-space: normal;
-              line-height: 1.2;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Mejorar la visualización de los días
-  .fc-daygrid-day {
-    @media (max-width: 768px) {
-      .fc-daygrid-day-frame {
-        min-height: 60px;
-      }
-    }
-  }
+.fila:hover { background: color-mix(in srgb, var(--color-crema) 45%, transparent); }
+/* Toda la fila es clicable: el botón cubre la fila y queda por debajo del texto */
+.fila-boton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.fila > :not(.fila-boton) { position: relative; z-index: 0; pointer-events: none; }
+.fila-fecha {
+  grid-area: fecha;
+  background: var(--color-muted);
+  border-right: 1.5px solid var(--color-border);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.fila-cartel {
+  grid-area: cartel;
+  display: none;
+  width: 120px;
+  height: 150px;
+  object-fit: cover;
+  border-right: 1.5px solid var(--color-border);
+  background: var(--color-muted);
+}
+@media (min-width: 768px) {
+  .fila-fecha { padding: 1.25rem; }
+  .fila-cartel { display: block; }
+}
+.fila-texto {
+  grid-area: texto;
+  padding: 1rem 1rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.fila-lugar {
+  grid-area: lugar;
+  padding: 0 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+}
+@media (min-width: 768px) {
+  .fila-texto { padding: 1.375rem 1.75rem; }
+  .fila-lugar { padding: 1.375rem 1.5rem; border-left: 1.5px solid var(--color-border); }
 }
 
-.modal-overlay {
-  @media (max-width: 768px) {
-    margin: 10px;
-    max-height: 90vh;
-    overflow-y: auto;
-  }
-}
-.modal-overlay {
+/* Modal de detalle */
+.fondo-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background-color: rgba(0, 0, 0, 0.5);
+  inset: 0;
+  z-index: 1000;
+  background: rgb(23 23 23 / 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  padding: 1rem;
 }
-
-.modal-content {
-  background: white;
-  border-radius: 10px;
-  padding: 20px;
-  width: 90%;
-  max-width: 600px;
-  box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.3);
+.modal {
   position: relative;
-  overflow: hidden;
+  width: 100%;
+  max-width: 860px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  display: grid;
+  grid-template-columns: 1fr;
 }
-
-.card-modal {
-  font-family: Arial, sans-serif;
-  color: #333;
+@media (min-width: 768px) {
+  .modal { grid-template-columns: 320px 1fr; }
 }
-
-.card-modal h2 {
-  margin: 0 0 10px 0;
+.modal-cartel {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  background: var(--color-muted);
+  border-bottom: 1.5px solid var(--color-border);
 }
-
-.card-modal p {
-  margin: 10px 0;
+@media (min-width: 768px) {
+  .modal-cartel { height: 100%; max-height: none; border-bottom: 0; border-right: 1.5px solid var(--color-border); }
 }
-
-button {
-  display: block;
-  margin: 0 auto;
+.cerrar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
   cursor: pointer;
 }
-
-button:hover {
-  background-color: #319795;
+.cerrar:hover { background: var(--color-accent); }
+.datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  border-top: 1.5px solid var(--color-border);
 }
-
-.bg-pastelViolet {
-  background-color: #B39DDB !important;
+.datos dt, .datos dd {
+  margin: 0;
+  padding: 0.625rem 0;
+  border-bottom: 1.5px solid var(--color-border);
 }
-
-.bg-pastelIndigo {
-  background-color: #7986CB !important;
+.datos dt {
+  padding-right: 1.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted-foreground);
+  display: flex;
+  align-items: center;
 }
+.datos dd::first-letter { text-transform: uppercase; }
 
-.bg-pastelBlue {
-  background-color: #64B5F6 !important;
+/* FullCalendar con la retícula de la web: filetes negros y días de 110 px */
+.calendario ::ng-deep {
+  .fc {
+    font-family: var(--font-display);
+    --fc-border-color: var(--color-border);
+    --fc-today-bg-color: color-mix(in srgb, var(--color-amarillo) 35%, transparent);
+    --fc-neutral-bg-color: var(--color-muted);
+  }
+  .fc .fc-scrollgrid { border: 1.5px solid var(--color-border); }
+  .fc td, .fc th { border-width: 1.5px; }
+  .fc .fc-col-header-cell {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.5rem 0;
+  }
+  .fc .fc-col-header-cell a { color: inherit; text-decoration: none; }
+  .fc .fc-daygrid-day-frame { min-height: 110px; }
+  .fc .fc-daygrid-day-number { font-weight: 700; font-size: 1.0625rem; color: var(--color-foreground); text-decoration: none; padding: 0.5rem 0.625rem; }
+  .fc .fc-event {
+    border-radius: 2px;
+    border-width: 1.5px;
+    padding: 2px 6px !important;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .fc .fc-event-title { white-space: normal; }
 }
-
-.bg-pastelGreen {
-  background-color: #81C784 !important;
-}
-
-.bg-pastelYellow {
-  background-color: #FFEB3B !important;
-}
-
-.bg-pastelOrange {
-  background-color: #FFB74D !important;
-}
-
-.bg-pastelRed {
-  background-color: #FF8A80 !important;
+@media (max-width: 767px) {
+  .calendario ::ng-deep .fc .fc-daygrid-day-frame { min-height: 64px; }
+  .calendario ::ng-deep .fc .fc-event { font-size: 0.6875rem; padding: 1px 3px !important; }
 }

@@ -1,14 +1,148 @@
-<section class="relative bg-gradient-to-r from-teal-500 to-blue-400 text-white p-8 rounded-lg shadow-2xl mb-20">
-    <!-- Contenedor principal con flex -->
-    <div class="flex flex-col md:flex-row items-center lg:space-x-8 justify-center">
-      <!-- Contenido de texto -->
-      <div class="relative z-10 md:w-2/3 lg:w-1/2 text-center">
-        <h2 class="text-4xl font-extrabold leading-tight mb-4">
-          Datos curiosos
-        </h2>
-        <p class="text-lg mb-6">Información sobre la emigración de uruguayos por el mundo y en España</p>
+@if (cargando()) {
+  <p class="contenedor py-20 m-0 font-lectura text-xl text-muted-foreground">Cargando los datos…</p>
+} @else if (error() || !ultimoEspana()) {
+  <section class="contenedor py-20 flex flex-col gap-4">
+    <h1 class="titulo-seccion">En cifras</h1>
+    <p class="m-0 font-lectura text-xl text-muted-foreground">No se han podido cargar los datos. Prueba de nuevo en un rato.</p>
+  </section>
+} @else {
+  @let ultimo = ultimoEspana()!;
+  <!-- Cifra principal -->
+  <section class="border-b-[1.5px] border-border">
+    <div class="contenedor grid grid-cols-1 lg:grid-cols-[7fr_5fr]">
+      <div class="py-10 lg:py-14 lg:pr-10 lg:border-r-[1.5px] border-border flex flex-col gap-4">
+        <p class="antetitulo text-secondary m-0">En cifras · {{ ultimo.anio }}</p>
+        <p class="m-0 font-display font-extrabold text-[clamp(5rem,15vw,12.5rem)] leading-[0.82] tracking-[-0.06em]">{{ ultimo.valor | number }}</p>
+        <h1 class="m-0 max-w-[22ch] font-display font-bold text-[2rem] lg:text-[2.5rem] leading-[1.05] tracking-[-0.02em]">uruguayos viven en España.</h1>
+        @if (puesto()) {
+          <p class="m-0 max-w-[46ch] font-lectura text-xl leading-relaxed text-muted-foreground">España es el {{ puesto() }} país del mundo con más uruguayos.</p>
+        }
+      </div>
+      <div class="grid grid-rows-[1fr_1fr] -mx-5 lg:mx-0">
+        @if (mundo(); as m) {
+          <div class="bg-accent px-5 py-8 lg:pl-10 lg:pr-0 border-y-[1.5px] lg:border-t-0 border-border flex flex-col justify-center gap-1.5">
+            <strong class="font-display text-[3.25rem] lg:text-[4.5rem] leading-[0.9] tracking-[-0.04em]">{{ m.valor | number }}</strong>
+            <span class="font-display text-lg">uruguayos viven fuera de Uruguay ({{ m.anio }})</span>
+          </div>
+        }
+        @if (sexo(); as s) {
+          <div class="px-5 py-8 lg:pl-10 lg:pr-0 flex flex-col justify-center gap-1.5">
+            <strong class="font-display text-[3.25rem] lg:text-[4.5rem] leading-[0.9] tracking-[-0.04em] text-primary">{{ porcentaje(s.mujeres, s.mujeres + s.hombres) }} %</strong>
+            <span class="font-display text-lg">de los uruguayos en el exterior son mujeres ({{ s.mujeres | number }} de {{ s.mujeres + s.hombres | number }}, en {{ s.anio }})</span>
+          </div>
+        }
       </div>
     </div>
   </section>
-  <app-graficos-admin></app-graficos-admin>
 
+  <!-- Evolución en España -->
+  <section class="border-b-[1.5px] border-border">
+    <div class="contenedor py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[4fr_8fr] gap-10 lg:gap-14">
+      <div class="flex flex-col gap-4">
+        <h2 class="titulo-seccion">Uruguayos en España, año a año</h2>
+        @if (espana().length > 1 && maximoEspana(); as max) {
+          <p class="m-0 font-lectura text-lg lg:text-[1.1875rem] leading-relaxed text-muted-foreground">
+            De {{ espana()[0].valor | number }} en {{ espana()[0].anio }} a {{ max.valor | number }} en {{ max.anio }}, el máximo. En {{ ultimo.anio }}, {{ ultimo.valor | number }}.
+          </p>
+        }
+        <button type="button" class="enlace-flecha self-start text-left cursor-pointer" [attr.aria-expanded]="verTabla()" (click)="verTabla.set(!verTabla())">
+          {{ verTabla() ? 'Ver como gráfico' : 'Ver como tabla' }}
+        </button>
+      </div>
+
+      @if (!verTabla()) {
+        <figure class="m-0 flex flex-col gap-3 min-w-0">
+          <figcaption class="font-display text-[0.9375rem] text-muted-foreground">Uruguayos residentes en España</figcaption>
+          <div class="grafico-barras" (mouseleave)="activo.set(null)">
+            <div aria-hidden="true" class="guia" style="bottom: 33.3%"></div>
+            <div aria-hidden="true" class="guia" style="bottom: 66.6%"></div>
+            @for (p of espana(); track p.anio; let i = $index) {
+              <button type="button" class="columna" [attr.aria-label]="p.anio + ': ' + (p.valor | number) + ' personas'"
+                      (mouseenter)="activo.set(i)" (focus)="activo.set(i)" (blur)="activo.set(null)">
+                @if (activo() === i) {
+                  <span class="tooltip" role="status"><strong>{{ p.anio }}</strong>{{ p.valor | number }} personas</span>
+                } @else if (activo() === null && etiquetada(p.anio)) {
+                  <span class="valor">{{ p.valor | number }}</span>
+                }
+                <span class="barra" [style.height.%]="alto(p.valor)"
+                      [class.destacada]="p.anio === ultimo.anio"
+                      [class.atenuada]="activo() !== null && activo() !== i"></span>
+              </button>
+            }
+          </div>
+          <div class="ejes">
+            @for (p of espana(); track p.anio) { <span>{{ p.anio }}</span> }
+          </div>
+        </figure>
+      } @else {
+        <table class="tabla">
+          <caption class="solo-lector">Uruguayos residentes en España por año</caption>
+          <thead><tr><th scope="col">Año</th><th scope="col">Personas</th></tr></thead>
+          <tbody>
+            @for (p of espana(); track p.anio) {
+              <tr><th scope="row">{{ p.anio }}</th><td>{{ p.valor | number }}</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  </section>
+
+  <!-- Nacionalidad -->
+  @if (nacionalidad(); as n) {
+    <section class="border-b-[1.5px] border-border bg-muted">
+      <div class="contenedor py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[4fr_8fr] gap-10 lg:gap-14 items-center">
+        <div class="flex flex-col gap-3.5">
+          <h2 class="titulo-seccion">Con pasaporte español… o no</h2>
+          <p class="m-0 font-lectura text-lg lg:text-[1.1875rem] leading-relaxed text-muted-foreground">
+            En {{ n.anio }}, el {{ porcentaje(n.espanola, n.espanola + n.extranjera) }} % de los uruguayos en España tenía la nacionalidad española.
+          </p>
+        </div>
+        <figure class="m-0 flex flex-col gap-3.5 min-w-0">
+          <div class="flex flex-wrap gap-x-5 gap-y-2 font-display text-[0.9375rem]">
+            <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-primary"></span>Nacionalidad española</span>
+            <span class="flex items-center gap-2"><span class="w-3.5 h-3.5 bg-secondary"></span>Nacionalidad extranjera</span>
+          </div>
+          <div class="reparto" role="img"
+               [attr.aria-label]="'Nacionalidad española: ' + (n.espanola | number) + ' (' + porcentaje(n.espanola, n.espanola + n.extranjera) + ' %). Nacionalidad extranjera: ' + (n.extranjera | number) + ' (' + porcentaje(n.extranjera, n.espanola + n.extranjera) + ' %).'">
+            <div class="bg-primary rounded-l-[4px]" [style.flex]="n.espanola">{{ n.espanola | number }} · {{ porcentaje(n.espanola, n.espanola + n.extranjera) }} %</div>
+            <div class="bg-secondary rounded-r-[4px]" [style.flex]="n.extranjera">{{ n.extranjera | number }} · {{ porcentaje(n.extranjera, n.espanola + n.extranjera) }} %</div>
+          </div>
+          <figcaption class="font-display text-sm text-muted-foreground">Uruguayos residentes en España en {{ n.anio }}, según su nacionalidad (total {{ n.espanola + n.extranjera | number }})</figcaption>
+        </figure>
+      </div>
+    </section>
+  }
+
+  <!-- Países -->
+  @if (anioElegido(); as anio) {
+    <section class="border-b-[1.5px] border-border">
+      <div class="contenedor py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[4fr_8fr] gap-10 lg:gap-14">
+        <div class="flex flex-col gap-4">
+          <h2 class="titulo-seccion">¿Dónde vivimos los uruguayos?</h2>
+          <p class="m-0 font-lectura text-lg lg:text-[1.1875rem] leading-relaxed text-muted-foreground">Los países con más uruguayos en {{ anio }}. España, en rojo.</p>
+          <div role="group" aria-label="Año" class="flex flex-wrap self-start border-[1.5px] border-border">
+            @for (a of anios(); track a) {
+              <button type="button" class="anio" [attr.aria-pressed]="a === anio" (click)="anioPaises.set(a)">{{ a }}</button>
+            }
+          </div>
+        </div>
+        <figure class="m-0 flex flex-col gap-2.5 min-w-0">
+          <ol class="m-0 p-0 list-none flex flex-col gap-2.5">
+            @for (p of paises(); track p.nombre) {
+              <li class="pais">
+                <span class="nombre">{{ p.nombre }}</span>
+                <span class="flex items-center gap-2.5 min-w-0">
+                  <span class="barra-pais" [style.width.%]="ancho(p.valor) * 0.8" [class.destacada]="p.nombre === 'España'"></span>
+                  <span class="font-display text-[0.9375rem] font-semibold">{{ p.valor | number }}</span>
+                </span>
+              </li>
+            }
+          </ol>
+        </figure>
+      </div>
+    </section>
+  }
+}
+
+<app-footer></app-footer>

@@ -1,12 +1,12 @@
 <!-- Tira superior (solo escritorio): se va con el scroll, la barra se queda -->
-<div class="tira hidden md:block border-b-[1.5px] border-tinta">
-  <div class="mx-auto max-w-[1320px] px-6 lg:px-10 h-9 flex items-center justify-between antetitulo !text-[0.8125rem] !font-normal text-tinta-suave">
+<div class="tira hidden md:block border-b-[1.5px] border-border">
+  <div class="mx-auto max-w-[1320px] px-6 lg:px-10 h-9 flex items-center justify-between antetitulo !text-[0.8125rem] !font-normal text-muted-foreground">
     <span>Comunidad uruguaya en España · desde 2021</span>
-    <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="no-underline hover:text-bordo">&#64;uruguayosenespanya</a>
+    <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="no-underline hover:text-secondary">&#64;uruguayosenespanya</a>
   </div>
 </div>
 
-<div class="barra border-b-[1.5px] border-tinta bg-papel">
+<div class="barra border-b-[1.5px] border-border bg-background">
   <div class="mx-auto max-w-[1320px] px-5 lg:px-10 flex items-center gap-6 lg:gap-12 h-[76px] lg:h-[96px]">
     <a routerLink="/home" class="shrink-0 leading-none" aria-label="Uruguayos en España, inicio">
       <picture>
@@ -31,25 +31,25 @@
           <button type="button" (click)="toggleDropdownMenu()" [attr.aria-expanded]="isDropdownMenuOpen"
                   aria-haspopup="true" class="flex items-center gap-3 min-h-12 cursor-pointer">
             <span>Hola, {{ userName }}</span>
-            <img [src]="userImage" alt="" width="36" height="36" class="w-9 h-9 object-cover border-[1.5px] border-tinta">
+            <img [src]="userImage" alt="" width="36" height="36" class="w-9 h-9 object-cover border-[1.5px] border-border">
           </button>
           @if (isDropdownMenuOpen) {
-            <div class="absolute right-0 mt-2 w-52 bg-papel border-[1.5px] border-tinta z-20 flex flex-col">
-              <a routerLink="/perfil" (click)="isDropdownMenuOpen = false" class="px-4 py-3 no-underline hover:bg-tostado">Mi perfil</a>
-              <button type="button" (click)="logout()" class="px-4 py-3 text-left border-t-[1.5px] border-tinta hover:bg-tostado cursor-pointer">Salir</button>
+            <div class="absolute right-0 mt-2 w-52 bg-surface border-[1.5px] border-border z-20 flex flex-col">
+              <a routerLink="/perfil" (click)="isDropdownMenuOpen = false" class="px-4 py-3 no-underline hover:bg-accent">Mi perfil</a>
+              <button type="button" (click)="logout()" class="px-4 py-3 text-left border-t-[1.5px] border-border hover:bg-accent cursor-pointer">Salir</button>
             </div>
           }
         </div>
       } @else {
-        <button type="button" (click)="openModal('login')" class="min-h-12 cursor-pointer hover:text-bordo">Entrar</button>
-        <button type="button" (click)="openModal('registro')" class="boton boton-tinta">Unirse</button>
+        <button type="button" (click)="openModal('login')" class="min-h-12 cursor-pointer hover:text-secondary">Entrar</button>
+        <button type="button" (click)="openModal('registro')" class="boton boton-oscuro">Unirse</button>
       }
     </div>
 
     <!-- Móvil -->
     <div class="flex lg:hidden items-center gap-1 ml-auto">
       @if (!isLoggedIn) {
-        <button type="button" (click)="openModal('registro')" class="boton boton-tinta !min-h-11 !px-4 !text-[0.9375rem]">Unirse</button>
+        <button type="button" (click)="openModal('registro')" class="boton boton-oscuro !min-h-11 !px-4 !text-[0.9375rem]">Unirse</button>
       }
       <button type="button" (click)="toggleMobileMenu()" [attr.aria-expanded]="isMobileMenuOpen" aria-controls="menu-movil"
               [attr.aria-label]="isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'"
@@ -61,29 +61,29 @@
 </div>
 
 @if (isMobileMenuOpen) {
-  <div id="menu-movil" class="menu-movil lg:hidden bg-papel border-b-[1.5px] border-tinta">
+  <div id="menu-movil" class="menu-movil lg:hidden bg-background border-b-[1.5px] border-border">
     <nav aria-label="Principal" class="flex flex-col">
       @for (s of secciones; track s.ruta; let i = $index) {
         <a [routerLink]="s.ruta" routerLinkActive="activa" ariaCurrentWhenActive="page" (click)="closeMobileMenu()"
-           class="enlace-movil flex items-baseline gap-4 px-5 py-4 border-b-[1.5px] border-tinta no-underline">
-          <span class="font-display font-extrabold text-bordo text-lg w-7">0{{ i + 1 }}</span>
+           class="enlace-movil flex items-baseline gap-4 px-5 py-4 border-b-[1.5px] border-border no-underline">
+          <span class="font-display font-extrabold text-primary text-xl w-8">0{{ i + 1 }}</span>
           <span class="font-display font-bold text-[1.75rem] leading-none tracking-tight">{{ s.texto }}</span>
         </a>
       }
       @if (isAdmin) {
-        <a routerLink="/admin" (click)="closeMobileMenu()" class="px-5 py-4 border-b-[1.5px] border-tinta font-display font-semibold no-underline">Panel de administración</a>
+        <a routerLink="/admin" (click)="closeMobileMenu()" class="px-5 py-4 border-b-[1.5px] border-border font-display font-semibold no-underline">Panel de administración</a>
       }
     </nav>
     <div class="p-5 flex flex-col gap-3 font-display">
       @if (isLoggedIn) {
         <div class="flex items-center gap-3 font-semibold">
-          <img [src]="userImage" alt="" width="40" height="40" class="w-10 h-10 object-cover border-[1.5px] border-tinta">
+          <img [src]="userImage" alt="" width="40" height="40" class="w-10 h-10 object-cover border-[1.5px] border-border">
           Hola, {{ userName }}
         </div>
         <a routerLink="/perfil" (click)="closeMobileMenu()" class="boton boton-borde">Mi perfil</a>
         <button type="button" (click)="logout()" class="boton boton-borde">Salir</button>
       } @else {
-        <button type="button" (click)="openModal('registro')" class="boton boton-bordo">Unirse a la comunidad</button>
+        <button type="button" (click)="openModal('registro')" class="boton boton-primario">Unirse a la comunidad</button>
         <button type="button" (click)="openModal('login')" class="boton boton-borde">Entrar</button>
       }
       <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener"

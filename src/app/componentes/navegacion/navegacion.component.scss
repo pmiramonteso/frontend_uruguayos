@@ -6,7 +6,7 @@
   position: sticky;
   top: 0;
   z-index: 999;
-  background: var(--color-papel);
+  background: var(--color-background);
 }
 @media (min-width: 768px) {
   :host { top: -36px; }
@@ -22,11 +22,11 @@
 }
 .enlace-nav:hover,
 .enlace-nav.activa {
-  border-bottom-color: var(--color-bordo);
+  border-bottom-color: var(--color-primary);
 }
 
 .enlace-movil.activa {
-  background: var(--color-tostado);
+  background: var(--color-accent);
 }
 
 // Menú móvil: ocupa el resto de la pantalla y se desplaza si no cabe

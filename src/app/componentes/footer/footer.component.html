@@ -1,24 +1,35 @@
-<footer class="relative overflow-hidden bg-tinta text-papel font-display">
+<footer class="relative overflow-hidden bg-foreground text-background font-display">
+  <!-- Franja de compartimentos de color, al modo de Torres García -->
+  <div class="franja-color relative z-10 border-b-[1.5px] border-negro" aria-hidden="true">
+    <span class="flex-[3] bg-amarillo"></span>
+    <span class="flex-[1] bg-rojo"></span>
+    <span class="flex-[5] bg-crema"></span>
+    <span class="flex-[1] bg-azul"></span>
+    <span class="flex-[2] bg-amarillo"></span>
+    <span class="flex-[1] bg-naranja"></span>
+    <span class="flex-[4] bg-crema"></span>
+    <span class="flex-[2] bg-rojo"></span>
+  </div>
   <app-fondo-constructivo tono="papel" class="fondo-pie" />
   <div class="relative z-10 mx-auto max-w-[1320px] px-5 lg:px-10 pt-16 lg:pt-20 pb-10 flex flex-col gap-14 lg:gap-16">
     <div class="flex flex-wrap items-end justify-between gap-8 lg:gap-16">
       <p class="m-0 font-extrabold text-[clamp(3.5rem,7.5vw,7rem)] leading-[0.88] tracking-[-0.045em]">Súmate<br>a la ronda.</p>
       <div class="flex flex-col gap-5 max-w-[380px]">
         <p class="m-0 font-lectura text-xl leading-relaxed">Descubre, conecta y celebra lo mejor de Uruguay en España.</p>
-        <a routerLink="/registro" class="boton boton-sol self-start">Crear una cuenta</a>
+        <a routerLink="/registro" class="boton boton-acento self-start">Crear una cuenta</a>
       </div>
     </div>
 
-    <div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(190px,1fr))] border-t-[1.5px] border-tinta-suave pt-8 text-base">
+    <div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(190px,1fr))] border-t-[1.5px] border-background/25 pt-8 text-base">
       <div class="flex flex-col gap-3">
         <picture>
           <source type="image/avif" srcset="assets/img/r/logo-blanco-320.avif">
           <img src="assets/img/r/logo-blanco-320.webp" alt="Uruguayos en España" width="320" height="142" loading="lazy" class="w-[140px] h-auto">
         </picture>
-        <span class="text-sm text-gris-pie">Comunidad de uruguayos en España desde 2021.</span>
+        <span class="text-sm text-background/75">Comunidad de uruguayos en España desde 2021.</span>
       </div>
       <nav aria-label="Secciones" class="flex flex-col gap-2">
-        <h2 class="antetitulo text-sol m-0 mb-1">Explorar</h2>
+        <h2 class="antetitulo text-accent m-0 mb-1">Explorar</h2>
         <a routerLink="/blog" class="enlace-pie">Revista</a>
         <a routerLink="/calendario" class="enlace-pie">Agenda</a>
         <a routerLink="/mapa" class="enlace-pie">Mapa de negocios</a>
@@ -26,7 +37,7 @@
         <a routerLink="/presentacion" class="enlace-pie">Nuestra historia</a>
       </nav>
       <div class="flex flex-col gap-2">
-        <h2 class="antetitulo text-sol m-0 mb-1">Síguenos</h2>
+        <h2 class="antetitulo text-accent m-0 mb-1">Síguenos</h2>
         <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="enlace-pie flex items-center gap-2">
           <app-icono nombre="instagram" [tamano]="20" [trazo]="1.75" /> Instagram
         </a>
@@ -35,7 +46,7 @@
         </a>
       </div>
       <div class="flex flex-col gap-2">
-        <h2 class="antetitulo text-sol m-0 mb-1">Legal</h2>
+        <h2 class="antetitulo text-accent m-0 mb-1">Legal</h2>
         <a routerLink="/cookies" class="enlace-pie">Política de cookies</a>
         <button type="button" (click)="cookies.configurar()" class="enlace-pie text-left cursor-pointer">Configurar cookies</button>
       </div>

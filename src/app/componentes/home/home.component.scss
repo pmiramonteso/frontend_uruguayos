@@ -22,8 +22,8 @@
   width: 120px;
   height: 120px;
   border-radius: 50%;
-  background: var(--color-sol);
-  color: var(--color-tinta);
+  background: var(--color-accent);
+  color: var(--color-foreground);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -60,14 +60,14 @@
   flex-direction: column;
   gap: 1rem;
   padding: 2rem 1.25rem 2.25rem;
-  border-bottom: 1.5px solid var(--color-tinta);
+  border-bottom: 1.5px solid var(--color-border);
 }
 .puerta:last-child { border-bottom: 0; }
 @media (min-width: 768px) {
   .puerta {
     padding: 2.5rem 2rem 2.75rem;
     border-bottom: 0;
-    border-right: 1.5px solid var(--color-tinta);
+    border-right: 1.5px solid var(--color-border);
   }
 }
 @media (min-width: 1024px) {
@@ -80,7 +80,7 @@
   font-weight: 800;
   font-size: 3.5rem;
   line-height: 1;
-  color: var(--color-bordo);
+  color: var(--color-primary);
 }
 .puerta h3 {
   margin: 0;
@@ -94,7 +94,7 @@
   font-family: var(--font-lectura);
   font-size: 1.1875rem;
   line-height: 1.45;
-  color: var(--color-tinta-suave);
+  color: var(--color-muted-foreground);
 }
 .puerta .enlaces {
   display: flex;
@@ -122,7 +122,7 @@
   gap: 1rem;
   padding-bottom: 1rem;
   margin-bottom: 2.5rem;
-  border-bottom: 1.5px solid var(--color-tinta);
+  border-bottom: 1.5px solid var(--color-border);
 }
 .cabecera-seccion p {
   margin: 0;
@@ -131,7 +131,7 @@
   font-family: var(--font-lectura);
   font-size: 1.1875rem;
   line-height: 1.4;
-  color: var(--color-tinta-suave);
+  color: var(--color-muted-foreground);
 }
 
 /* Imágenes de las notas secundarias: si son de poca resolución, en blanco y negro disimulan */
@@ -186,7 +186,7 @@ article:hover .nota-mini { filter: none; }
   flex-direction: column;
   gap: 0.25rem;
   padding: 1.125rem 1rem;
-  border-left: 1.5px solid var(--color-tinta);
+  border-left: 1.5px solid var(--color-border);
 }
 .cifras > div:first-child {
   padding-left: 0;

@@ -11,7 +11,7 @@ import { RegistroComponent } from '../user/registro/registro.component';
 import { IconoComponent } from '../icono/icono.component';
 import { FondoConstructivoComponent } from '../fondo-constructivo/fondo-constructivo.component';
 import { environment } from '../../environments/environment';
-import { AgendaPortada, CuentaCategoria, agendaPortada, entradilla, negociosPorCategoria, notasRecientes } from './home.datos';
+import { AgendaPortada, CuentaCategoria, agendaPortada, entradilla, negociosPorCategoria, nombreCategoria, notasRecientes } from './home.datos';
 
 interface NotaPortada extends Blog {
   imagen: string;
@@ -61,6 +61,7 @@ export class HomeComponent implements OnInit {
     this.blogService.cargarBlogs().subscribe({
       next: blogs => this.notas.set(notasRecientes(blogs).map(b => ({
         ...b,
+        categoria: nombreCategoria(b.categoria),
         imagen: b.photo ? `${environment.endpoint}assets/img/${b.photo}` : this.imagenPorDefecto,
         resumen: entradilla(b.contenido ?? ''),
       }))),

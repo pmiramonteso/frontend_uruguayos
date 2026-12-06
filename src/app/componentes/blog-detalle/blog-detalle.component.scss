@@ -1,0 +1,11 @@
+:host { display: block; }
+
+/* Las dos notas de «Sigue leyendo», separadas por un filete */
+.relacionada { border-bottom: 1.5px solid var(--color-border); }
+.relacionada:last-child { border-bottom: 0; }
+@media (min-width: 768px) {
+  .relacionada { border-bottom: 0; }
+  .relacionada:first-child { border-right: 1.5px solid var(--color-border); padding-right: 1.5rem; }
+  .relacionada:last-child { padding-left: 1.5rem; }
+}
+.relacionada:hover strong { text-decoration: underline; }

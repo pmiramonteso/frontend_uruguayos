@@ -1,5 +1,5 @@
 <!-- ============ Portada ============ -->
-<section aria-labelledby="titulo-portada" class="border-b-[1.5px] border-tinta">
+<section aria-labelledby="titulo-portada" class="border-b-[1.5px] border-border">
   <!-- Texto sobre la retícula animada de Torres García, a todo el ancho -->
   <div class="portada relative overflow-hidden">
     <app-fondo-constructivo class="fondo-portada" />
@@ -8,7 +8,7 @@
         <h1 id="titulo-portada" class="m-0 font-display font-extrabold text-[clamp(4.75rem,13vw,12.5rem)] leading-[0.86] tracking-[-0.045em]">Compar&shy;tir.</h1>
         <p class="m-0 max-w-[30ch] font-lectura italic text-[1.375rem] lg:text-[1.875rem] leading-snug">Celebrando nuestra cultura, conectando a nuestra comunidad.</p>
         <div class="flex flex-wrap items-center gap-x-7 gap-y-4 pt-2">
-          <button type="button" (click)="openModal()" class="boton boton-bordo w-full sm:w-auto">Unirse a la comunidad</button>
+          <button type="button" (click)="openModal()" class="boton boton-primario w-full sm:w-auto">Unirse a la comunidad</button>
           <a routerLink="/blog" class="enlace-flecha">Leer la revista →</a>
         </div>
       </div>
@@ -24,7 +24,7 @@
 </section>
 
 <!-- ============ Por dónde empezar ============ -->
-<section aria-labelledby="titulo-puertas" class="border-b-[1.5px] border-tinta">
+<section aria-labelledby="titulo-puertas" class="border-b-[1.5px] border-border">
   <h2 id="titulo-puertas" class="solo-lector">Por dónde empezar</h2>
   <div class="mx-auto max-w-[1320px] lg:px-10 grid grid-cols-1 md:grid-cols-3">
     <div class="puerta md:pl-0">
@@ -66,18 +66,18 @@
 </section>
 
 <!-- ============ Cita ============ -->
-<section aria-label="Cita" class="bg-tinta text-papel">
+<section aria-label="Cita" class="bg-foreground text-background">
   <div class="mx-auto max-w-[1320px] px-5 lg:px-10 py-16 lg:py-24 flex flex-col md:flex-row gap-4 md:gap-10 items-start">
-    <div aria-hidden="true" class="font-display font-extrabold text-[6rem] md:text-[10rem] leading-[0.7] text-sol">“</div>
+    <div aria-hidden="true" class="font-display font-extrabold text-[6rem] md:text-[10rem] leading-[0.7] text-accent">“</div>
     <figure class="m-0 flex flex-col gap-7 min-w-0 aparecer">
       <blockquote class="m-0 font-lectura text-[clamp(2.125rem,4.6vw,4.25rem)] leading-[1.08] tracking-[-0.015em]">Somos padres, hijos, nietos y bisnietos de inmigrantes.</blockquote>
-      <figcaption class="antetitulo text-sol">— Jorge Drexler</figcaption>
+      <figcaption class="antetitulo text-accent">— Jorge Drexler</figcaption>
     </figure>
   </div>
 </section>
 
 <!-- ============ La revista ============ -->
-<section aria-labelledby="titulo-revista" class="border-b-[1.5px] border-tinta">
+<section aria-labelledby="titulo-revista" class="border-b-[1.5px] border-border">
   <div class="mx-auto max-w-[1320px] px-5 lg:px-10 py-14 lg:py-20">
     <div class="cabecera-seccion">
       <h2 id="titulo-revista">La revista</h2>
@@ -91,54 +91,54 @@
         <article class="lg:flex-[7_1_0%] flex flex-col gap-4 min-w-0">
           <a [routerLink]="['/blog', principal.id_blog]" class="foto block overflow-hidden" tabindex="-1" aria-hidden="true">
             <img [src]="principal.imagen" alt="" loading="lazy" decoding="async" width="800" height="500"
-                 class="block w-full aspect-[16/10] object-cover bg-tostado">
+                 class="block w-full aspect-[16/10] object-cover bg-muted">
           </a>
-          <p class="antetitulo text-bordo m-0">{{ principal.categoria || 'General' }}</p>
+          <p class="antetitulo text-secondary m-0">{{ principal.categoria || 'General' }}</p>
           <h3 class="m-0 font-display font-bold text-[2.25rem] lg:text-5xl leading-none tracking-[-0.03em]">
             <a [routerLink]="['/blog', principal.id_blog]" class="no-underline hover:underline">{{ principal.titulo }}</a>
           </h3>
           @if (principal.resumen) {
             <p class="m-0 max-w-[58ch] font-lectura text-xl lg:text-[1.3125rem] leading-relaxed">{{ principal.resumen }}</p>
           }
-          <p class="m-0 font-display text-[0.9375rem] text-tinta-suave">
+          <p class="m-0 font-display text-[0.9375rem] text-muted-foreground">
             {{ principal.autor || 'Uruguayos en España' }}@if (principal.createdAt) { · {{ principal.createdAt | date: "d 'de' MMMM 'de' y" }}}
           </p>
         </article>
 
         <div class="lg:flex-[5_1_0%] flex flex-col min-w-0">
           @for (nota of notas().slice(1); track nota.id_blog; let primera = $first) {
-            <article class="flex gap-5 py-6 border-b-[1.5px] border-tinta" [class.pt-0]="primera">
+            <article class="flex gap-5 py-6 border-b-[1.5px] border-border" [class.pt-0]="primera">
               <img [src]="nota.imagen" alt="" loading="lazy" decoding="async" width="148" height="148"
-                   class="nota-mini shrink-0 w-24 h-24 sm:w-[148px] sm:h-[148px] object-cover bg-tostado">
+                   class="nota-mini shrink-0 w-24 h-24 sm:w-[148px] sm:h-[148px] object-cover bg-muted">
               <div class="flex flex-col gap-2 min-w-0">
-                <p class="antetitulo !text-[0.8125rem] text-bordo m-0">{{ nota.categoria || 'General' }}</p>
+                <p class="antetitulo !text-[0.8125rem] text-secondary m-0">{{ nota.categoria || 'General' }}</p>
                 <h3 class="m-0 font-display font-bold text-[1.375rem] sm:text-[1.6875rem] leading-[1.05] tracking-[-0.02em]">
                   <a [routerLink]="['/blog', nota.id_blog]" class="no-underline hover:underline">{{ nota.titulo }}</a>
                 </h3>
                 @if (nota.resumen) {
-                  <p class="hidden sm:block m-0 font-lectura text-[1.0625rem] leading-snug text-tinta-suave line-clamp-3">{{ nota.resumen }}</p>
+                  <p class="hidden sm:block m-0 font-lectura text-[1.0625rem] leading-snug text-muted-foreground line-clamp-3">{{ nota.resumen }}</p>
                 }
                 @if (nota.createdAt) {
-                  <p class="m-0 font-display text-sm text-tinta-suave">{{ nota.createdAt | date: "d 'de' MMMM 'de' y" }}</p>
+                  <p class="m-0 font-display text-sm text-muted-foreground">{{ nota.createdAt | date: "d 'de' MMMM 'de' y" }}</p>
                 }
               </div>
             </article>
           }
-          <p class="pt-6 m-0 flex gap-4 items-start font-display text-[0.9375rem] leading-normal text-tinta-suave">
-            <app-icono nombre="nota" [tamano]="28" class="text-bordo" />
+          <p class="pt-6 m-0 flex gap-4 items-start font-display text-[0.9375rem] leading-normal text-muted-foreground">
+            <app-icono nombre="nota" [tamano]="28" class="text-primary" />
             <span>¿Tienes una historia de uruguayos en España? Escríbenos por
               <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener">Instagram</a>.</span>
           </p>
         </div>
       </div>
     } @else {
-      <p class="font-lectura text-xl text-tinta-suave m-0">Cargando las últimas notas…</p>
+      <p class="font-lectura text-xl text-muted-foreground m-0">Cargando las últimas notas…</p>
     }
   </div>
 </section>
 
 <!-- ============ La ronda ============ -->
-<section aria-labelledby="titulo-ronda" class="bg-tostado border-b-[1.5px] border-tinta">
+<section aria-labelledby="titulo-ronda" class="bg-accent border-b-[1.5px] border-border">
   <div class="mx-auto max-w-[1320px] py-14 lg:py-20">
     <div class="px-5 lg:px-10 flex flex-wrap items-end gap-x-16 gap-y-5 mb-8 lg:mb-10">
       <h2 id="titulo-ronda" class="titulo-seccion">La ronda</h2>
@@ -157,7 +157,7 @@
                 <source type="image/avif" [attr.srcset]="f.avif" sizes="(min-width: 1024px) 240px, 70vw">
                 <img [src]="f.src" [attr.srcset]="f.webp" sizes="(min-width: 1024px) 240px, 70vw"
                      [attr.width]="f.ancho" [attr.height]="f.alto" loading="lazy" decoding="async" [alt]="f.alt"
-                     class="block w-full aspect-[3/4] object-cover bg-papel">
+                     class="block w-full aspect-[3/4] object-cover bg-muted">
               </picture>
             </div>
             <figcaption class="font-display text-[0.9375rem]"><strong>{{ f.lugar }}</strong> · {{ f.detalle }}</figcaption>
@@ -169,15 +169,15 @@
 </section>
 
 <!-- ============ Agenda ============ -->
-<section aria-labelledby="titulo-agenda" class="border-b-[1.5px] border-tinta">
+<section aria-labelledby="titulo-agenda" class="border-b-[1.5px] border-border">
   <div class="mx-auto max-w-[1320px] px-5 lg:px-10 py-14 lg:py-20 flex flex-col lg:flex-row gap-10 lg:gap-12">
     <div class="lg:flex-[1_1_0%] flex flex-col gap-5 min-w-0">
       <h2 id="titulo-agenda" class="titulo-seccion">Agenda</h2>
-      <p class="m-0 font-lectura text-xl leading-snug text-tinta-suave">Conciertos, peñas, candombe, carnaval y encuentros de la comunidad uruguaya en España.</p>
+      <p class="m-0 font-lectura text-xl leading-snug text-muted-foreground">Conciertos, peñas, candombe, carnaval y encuentros de la comunidad uruguaya en España.</p>
       @if (agenda() && !agenda()!.proximos) {
-        <div class="border-[1.5px] border-tinta p-5 flex flex-col gap-2.5 font-display">
+        <div class="border-[1.5px] border-border p-5 flex flex-col gap-2.5 font-display">
           <strong class="text-[1.0625rem]">No hay eventos anunciados por ahora.</strong>
-          <span class="text-[0.9375rem] leading-normal text-tinta-suave">¿Organizas algo para la comunidad? Cuéntanoslo por Instagram y lo publicamos.</span>
+          <span class="text-[0.9375rem] leading-normal text-muted-foreground">¿Organizas algo para la comunidad? Cuéntanoslo por Instagram y lo publicamos.</span>
           <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="enlace-flecha text-[0.9375rem]">Proponer un evento →</a>
         </div>
       }
@@ -186,18 +186,18 @@
 
     <div class="lg:flex-[3_1_0%] min-w-0">
       @if (agenda(); as a) {
-        <p class="antetitulo text-tinta-suave m-0 pb-3 mb-6 border-b-[1.5px] border-tinta">{{ a.proximos ? 'Próximamente' : 'Lo último que pasó' }}</p>
+        <p class="antetitulo text-muted-foreground m-0 pb-3 mb-6 border-b-[1.5px] border-border">{{ a.proximos ? 'Próximamente' : 'Lo último que pasó' }}</p>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-8 lg:gap-6">
           @for (e of a.eventos; track e.id_evento ?? e.titulo) {
             <article class="flex flex-col gap-2.5 min-w-0">
               <img [src]="e.photo" [alt]="'Cartel: ' + e.titulo" loading="lazy" decoding="async" width="400" height="500"
-                   class="block w-full aspect-[4/5] object-cover bg-tostado">
+                   class="block w-full aspect-[4/5] object-cover bg-muted">
               <p class="m-0 flex gap-2.5 items-baseline font-display">
-                <span class="font-extrabold text-[2.125rem] leading-none text-bordo">{{ e.fecha | date: 'd' }}</span>
+                <span class="font-extrabold text-[2.125rem] leading-none text-primary">{{ e.fecha | date: 'd' }}</span>
                 <span class="antetitulo !text-[0.8125rem]">{{ e.fecha | date: 'MMM y' }}</span>
               </p>
               <h3 class="m-0 font-display font-bold text-lg lg:text-xl leading-tight">{{ e.titulo }}</h3>
-              <p class="m-0 font-display text-sm text-tinta-suave line-clamp-2">{{ e.ubicacion }}</p>
+              <p class="m-0 font-display text-sm text-muted-foreground line-clamp-2">{{ e.ubicacion }}</p>
             </article>
           }
         </div>
@@ -207,31 +207,31 @@
 </section>
 
 <!-- ============ Mapa ============ -->
-<section aria-labelledby="titulo-mapa" class="border-b-[1.5px] border-tinta">
+<section aria-labelledby="titulo-mapa" class="border-b-[1.5px] border-border">
   <div class="mx-auto max-w-[1320px] lg:pr-10 flex flex-col lg:flex-row">
-    <div class="foto lg:flex-[5_1_0%] overflow-hidden lg:border-r-[1.5px] lg:border-tinta min-h-[240px]">
+    <div class="foto lg:flex-[5_1_0%] overflow-hidden lg:border-r-[1.5px] lg:border-border min-h-[240px]">
       <picture>
         <source type="image/avif" srcset="assets/img/r/asado-640.avif">
         <img src="assets/img/r/asado-640.webp" width="640" height="427" loading="lazy" decoding="async"
              alt="Carne y chorizos en la parrilla, con el fuego al fondo"
-             class="block w-full h-full aspect-[16/9] lg:aspect-auto object-cover bg-tostado">
+             class="block w-full h-full aspect-[16/9] lg:aspect-auto object-cover bg-muted">
       </picture>
     </div>
     <div class="lg:flex-[6_1_0%] px-5 py-12 lg:py-16 lg:pl-14 lg:pr-0 flex flex-col gap-6 min-w-0">
       <h2 id="titulo-mapa" class="titulo-seccion !text-[clamp(2.5rem,5vw,4rem)]">¿Dónde encuentro un chivito?</h2>
       <p class="m-0 max-w-[50ch] font-lectura text-xl lg:text-[1.3125rem] leading-snug">Restaurantes, panaderías y tiendas donde encontrar productos y comida uruguaya, en el mapa.</p>
       @if (negocios().length) {
-        <dl class="cifras m-0 flex flex-wrap border-y-[1.5px] border-tinta font-display">
+        <dl class="cifras m-0 flex flex-wrap border-y-[1.5px] border-border font-display">
           @for (c of negocios(); track c.texto) {
             <div>
-              <dt class="order-2 text-[0.9375rem] text-tinta-suave">{{ c.texto }}</dt>
+              <dt class="order-2 text-[0.9375rem] text-muted-foreground">{{ c.texto }}</dt>
               <dd class="m-0 order-1 font-extrabold text-[2.75rem] leading-none">{{ c.numero }}</dd>
             </div>
           }
         </dl>
       }
       <div class="flex flex-wrap items-center gap-x-7 gap-y-4">
-        <a routerLink="/mapa" class="boton boton-tinta w-full sm:w-auto">
+        <a routerLink="/mapa" class="boton boton-oscuro w-full sm:w-auto">
           <app-icono nombre="lugar" [tamano]="22" [trazo]="1.75" /> Abrir el mapa
         </a>
         <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="enlace-flecha">¿Tienes un negocio uruguayo? Súmalo →</a>
@@ -241,10 +241,10 @@
 </section>
 
 <!-- ============ En cifras + Nuestra historia ============ -->
-<section aria-label="En cifras y nuestra historia" class="border-b-[1.5px] border-tinta">
+<section aria-label="En cifras y nuestra historia" class="border-b-[1.5px] border-border">
   <div class="mx-auto max-w-[1320px] lg:px-10 flex flex-col lg:flex-row">
-    <div class="lg:flex-1 px-5 lg:px-0 lg:pr-12 py-12 lg:py-16 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-tinta flex flex-col gap-5">
-      <app-icono nombre="cifras" [tamano]="56" class="text-bordo" />
+    <div class="lg:flex-1 px-5 lg:px-0 lg:pr-12 py-12 lg:py-16 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-border flex flex-col gap-5">
+      <app-icono nombre="cifras" [tamano]="56" class="text-primary" />
       <h2 class="titulo-seccion !text-[clamp(2.5rem,4.5vw,3.5rem)]">En cifras</h2>
       <p class="m-0 max-w-[44ch] font-lectura text-xl leading-snug">Cuántos uruguayos viven en España, con qué nacionalidad y en qué países del mundo: los datos de la emigración uruguaya, en gráficos.</p>
       <a routerLink="/graficos" class="enlace-flecha mt-auto">Ver los datos →</a>
@@ -253,12 +253,12 @@
       <picture class="shrink-0">
         <source type="image/avif" srcset="assets/img/r/img-paola-288.avif">
         <img src="assets/img/r/img-paola-288.webp" width="288" height="288" loading="lazy" decoding="async"
-             alt="Paola Miramontes" class="block w-32 h-32 lg:w-36 lg:h-36 object-cover border-[1.5px] border-tinta">
+             alt="Paola Miramontes" class="block w-32 h-32 lg:w-36 lg:h-36 object-cover border-[1.5px] border-border">
       </picture>
       <div class="flex flex-col gap-4 min-w-0">
         <h2 class="titulo-seccion !text-[clamp(2.5rem,4.5vw,3.5rem)]">Nuestra historia</h2>
         <blockquote class="m-0 font-lectura italic text-[1.375rem] leading-snug">«Me di cuenta de que no existía un espacio accesible para conectar a los uruguayos que vivimos en España.»</blockquote>
-        <p class="m-0 font-display text-[0.9375rem] text-tinta-suave">Paola Miramontes, creadora del proyecto. Empezó en 2021 como una pequeña comunidad en Instagram.</p>
+        <p class="m-0 font-display text-[0.9375rem] text-muted-foreground">Paola Miramontes, creadora del proyecto. Empezó en 2021 como una pequeña comunidad en Instagram.</p>
         <a routerLink="/presentacion" class="enlace-flecha">Cómo surgió →</a>
       </div>
     </div>

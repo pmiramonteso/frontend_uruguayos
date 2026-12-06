@@ -1,23 +1,77 @@
-@if(blog){
-  <section class="relative">
-    <div class="container">
-      <div class="flex flex-col items-center">
-        <h2 class="text-4xl font-bold mb-4 text-teal-400 font-poppins text-center px-4">
-          {{ blog.titulo }}
-        </h2>
-        <p class="text-lg mb-4 text-yellow-400 font-poppins">Categoría: {{ blog.categoria || 'Sin categoría' }}</p>
-        <img [src]="blog.photo" alt="Imagen de {{ blog.titulo }}" class="w-full h-64 object-contain mb-6" />
-        <div class="text-gray-700 mx-4 md:mx-16 font-poppins mb-6" [innerHTML]="blog.contenido"></div>
+@if (blog(); as nota) {
+  <!-- Encabezado de la nota -->
+  <header class="border-b-[1.5px] border-border">
+    <div class="contenedor pt-8 pb-12 lg:pt-10 lg:pb-14 flex flex-col gap-5 lg:gap-6">
+      <nav aria-label="Ruta" class="font-display text-[0.9375rem] flex gap-2 text-muted-foreground">
+        <a routerLink="/blog" class="text-secondary underline underline-offset-4">Revista</a>
+        <span aria-hidden="true">/</span>
+        <span>{{ nota.categoria || 'General' }}</span>
+      </nav>
+      <h1 class="m-0 max-w-[16ch] font-display font-extrabold text-[clamp(3rem,8vw,7rem)] leading-[0.88] tracking-[-0.05em]">{{ nota.titulo }}</h1>
+      <div class="flex items-center gap-3.5 font-display text-[0.9375rem]">
+        <span class="w-12 h-12 shrink-0 bg-accent border-[1.5px] border-border flex items-center justify-center font-extrabold text-lg" aria-hidden="true">
+          {{ (nota.autor || 'U').charAt(0) }}
+        </span>
+        <span>
+          <strong>{{ nota.autor || 'Uruguayos en España' }}</strong><br>
+          <span class="text-muted-foreground">
+            @if (nota.createdAt) {<span>{{ nota.createdAt | date: "d 'de' MMMM 'de' y" }} · </span>}<span>{{ minutos(nota) }} min de lectura</span>
+          </span>
+        </span>
       </div>
     </div>
-  </section>
-  
-  <div class="flex justify-center mb-10">
-    <a [routerLink]="['/blog']" class="text-white bg-yellow-400 hover:bg-yellow-600 font-semibold py-2 px-4 rounded shadow font-poppins">
-      Volver
-    </a>
+  </header>
+
+  <!-- Imagen principal -->
+  @if (nota.photo) {
+    <figure class="m-0 border-b-[1.5px] border-border bg-muted">
+      <div class="contenedor !px-0 lg:!px-10">
+        <img [src]="nota.photo" [alt]="'Imagen de la nota: ' + nota.titulo" width="1200" height="560" decoding="async"
+             class="block w-full max-h-[560px] aspect-[16/9] lg:aspect-auto lg:h-[560px] object-cover">
+      </div>
+    </figure>
+  }
+
+  <!-- Cuerpo -->
+  <div class="contenedor py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-[2fr_7fr_3fr] gap-10 lg:gap-12">
+    <aside aria-label="Compartir" class="order-2 lg:order-1 flex flex-row lg:flex-col flex-wrap gap-2.5 font-display self-start lg:sticky lg:top-28">
+      <span class="w-full antetitulo text-muted-foreground">Compartir</span>
+      <a class="chip" [href]="enlaceWhatsapp(nota)" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="chip" [href]="enlaceFacebook()" target="_blank" rel="noopener">Facebook</a>
+      <button type="button" class="chip !bg-accent" (click)="copiarEnlace()">{{ copiado() ? '¡Enlace copiado!' : 'Copiar enlace' }}</button>
+      <span class="solo-lector" aria-live="polite">{{ copiado() ? 'Enlace copiado' : '' }}</span>
+    </aside>
+
+    <article class="order-1 lg:order-2 texto-nota min-w-0" [innerHTML]="nota.contenido"></article>
   </div>
+
+  <!-- Sigue leyendo -->
+  @if (relacionadas().length) {
+    <section class="border-t-[1.5px] border-border bg-muted">
+      <div class="contenedor pt-12 pb-14 lg:pt-14 lg:pb-16 flex flex-col gap-7">
+        <h2 class="titulo-seccion">Sigue leyendo</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 border-t-[1.5px] border-border">
+          @for (r of relacionadas(); track r.id_blog) {
+            <a [routerLink]="['/blog', r.id_blog]" class="relacionada flex gap-5 py-6 no-underline text-foreground">
+              <img [src]="r.imagen" alt="" loading="lazy" width="140" height="140" class="w-24 h-24 sm:w-[140px] sm:h-[140px] shrink-0 object-cover bg-background">
+              <span class="flex flex-col gap-2">
+                <span class="categoria">{{ r.categoria || 'General' }}</span>
+                <strong class="font-display text-[1.625rem] leading-[1.05]">{{ r.titulo }}</strong>
+              </span>
+            </a>
+          }
+        </div>
+      </div>
+    </section>
+  }
+} @else if (noEncontrada()) {
+  <section class="contenedor py-20 flex flex-col gap-6 items-start">
+    <h1 class="titulo-seccion">No encontramos esta nota</h1>
+    <p class="m-0 font-lectura text-xl text-muted-foreground">Puede que se haya despublicado o que el enlace esté mal.</p>
+    <a routerLink="/blog" class="boton boton-primario">Ir a la revista</a>
+  </section>
+} @else {
+  <p class="contenedor py-20 m-0 font-lectura text-xl text-muted-foreground">Cargando la nota…</p>
 }
 
 <app-footer></app-footer>
-

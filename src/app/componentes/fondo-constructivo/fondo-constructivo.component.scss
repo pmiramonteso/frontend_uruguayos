@@ -4,13 +4,13 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
-  --trazo: var(--color-tinta);
+  --trazo: var(--color-foreground);
   --opacidad-reticula: 0.13;
   --opacidad-simbolo: 0.2;
   --opacidad-bloque: 0.09;
 }
 :host(.tono-papel) {
-  --trazo: var(--color-papel);
+  --trazo: var(--color-background);
   --opacidad-reticula: 0.12;
   --opacidad-simbolo: 0.18;
 }
@@ -62,10 +62,13 @@ svg {
   opacity: 0;
   animation: bloque 21s ease-in-out infinite;
 }
-.bloque-sol { fill: var(--color-sol); }
-.bloque-bordo { fill: var(--color-bordo); }
-.bloque-tinta { fill: var(--color-tinta); }
-:host(.tono-papel) .bloque-tinta { fill: var(--color-papel); }
+/* Los primarios de Torres García, de la paleta base */
+.bloque-amarillo { fill: var(--color-amarillo); }
+.bloque-rojo { fill: var(--color-rojo); }
+.bloque-azul { fill: var(--color-azul); }
+.bloque-naranja { fill: var(--color-naranja); }
+.bloque-negro { fill: var(--color-negro); }
+:host(.tono-papel) .bloque-negro { fill: var(--color-crema); }
 
 @keyframes trazar {
   to { stroke-dashoffset: 0; }

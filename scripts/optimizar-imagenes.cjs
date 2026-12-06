@@ -16,7 +16,7 @@ const DESTINO = path.join(ORIGEN, 'r');
 const IMAGENES = [
   // La ronda
   { archivo: 'mate-pato.webp', nombre: 'mate-pato', anchos: [640, 960] },
-  { archivo: 'mate-bunkers.webp', nombre: 'mate-bunkers', anchos: [480, 960] },
+  { archivo: 'mate-bunkers.webp', nombre: 'mate-bunkers', anchos: [480, 960, 1440] },
   { archivo: 'mate-sevilla.jpeg', nombre: 'mate-sevilla', anchos: [400, 768] },
   { archivo: 'mate-vivi.jpeg', nombre: 'mate-vivi', anchos: [434] },
   { archivo: 'mate-primo.jpeg', nombre: 'mate-primo', anchos: [400, 800] },

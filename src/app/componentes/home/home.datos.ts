@@ -83,3 +83,9 @@ export function negociosPorCategoria(negocios: Negocio[]): CuentaCategoria[] {
       return { numero, texto: numero === 1 ? uno : varios };
     });
 }
+
+/** Nombre de categoría para mostrar: con la primera letra en mayúscula («musica» → «Musica»). */
+export function nombreCategoria(categoria: string | null | undefined): string {
+  const c = (categoria ?? '').trim();
+  return c ? c.charAt(0).toLocaleUpperCase('es') + c.slice(1) : 'General';
+}

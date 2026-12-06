@@ -1,8 +1,13 @@
 /// <reference types="leaflet.markercluster" />
-import { Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component, OnInit, AfterViewInit, OnDestroy, ChangeDetectionStrategy, computed, inject, signal,
+} from '@angular/core';
 import { Negocio } from '../../interface/negocio';
 import { NegociosService } from '../../service/negocios.service';
 import { FooterComponent } from '../footer/footer.component';
+import { IconoComponent } from '../icono/icono.component';
+import { negociosPorCategoria } from '../home/home.datos';
+import { ciudadDe, distanciaKm, filtrarNegocios, textoRedSocial } from './mapa.datos';
 import type * as Leaflet from 'leaflet';
 
 // Leaflet y leaflet.markercluster solo se descargan al entrar en /mapa (no en el resto de la web).
@@ -18,54 +23,74 @@ async function cargarLeaflet(): Promise<void> {
   await import('leaflet.markercluster');
 }
 
-const icono = (url: string, tamano: number, anclaY = tamano): Leaflet.Icon => L.icon({
-  iconUrl: url,
-  iconSize: [tamano, tamano],
-  iconAnchor: [tamano / 2, anclaY],
-  popupAnchor: [0, -anclaY],
-});
+/** Categorías con nombre y color de marcador propios; el resto se muestran como restaurante. */
+const CATEGORIAS: Record<string, { texto: string; plural: string; color: string }> = {
+  restaurante: { texto: 'Restaurante', plural: 'Restaurantes', color: 'rojo' },
+  panaderia: { texto: 'Panadería', plural: 'Panaderías', color: 'azul' },
+  pizzeria: { texto: 'Pizzería', plural: 'Pizzerías', color: 'amarillo' },
+  tienda: { texto: 'Tienda', plural: 'Tiendas', color: 'naranja' },
+};
+const categoria = (c: string | undefined) => CATEGORIAS[c ?? ''] ?? CATEGORIAS['restaurante'];
 
-import { IconoComponent } from '../icono/icono.component';
+export interface NegocioMapa extends Negocio {
+  ciudad: string;
+}
 
 @Component({
-    selector: 'app-mapa',
-    imports: [FooterComponent, IconoComponent],
-    templateUrl: './mapa.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './mapa.component.scss'
+  selector: 'app-mapa',
+  imports: [FooterComponent, IconoComponent],
+  templateUrl: './mapa.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './mapa.component.scss',
+  host: { '(document:keydown.escape)': 'cerrarFicha()' },
 })
 export class MapaComponent implements OnInit, AfterViewInit, OnDestroy {
-  map: Leaflet.Map | null = null;
-  markerClusterGroup: Leaflet.MarkerClusterGroup | null = null;
-  negocios: Negocio[] = [];
-  isAdmin: boolean = false;
-  mostrarModal: boolean = false;
-  negocioSeleccionado: Negocio | null = null;
-  negociosFiltrados: Negocio[] = [];
-  categorias: string[] = ['restaurante', 'tienda', 'servicio', 'panaderia'];
-  categoriaSeleccionada: string | null = null;
-  categoriasSeleccionadas: string[] = [];
-  currentSelectedMarker: Leaflet.Marker | null = null;
+  private negociosService = inject(NegociosService);
+
+  private map: Leaflet.Map | null = null;
+  private grupo: Leaflet.MarkerClusterGroup | null = null;
+  private marcadores = new Map<number, Leaflet.Marker>();
+  private marcadorUsuario: Leaflet.Marker | null = null;
   private destruido = false;
 
-  // Se crean al cargar Leaflet (crearIconos)
-  iconRestaurante!: Leaflet.Icon;
-  iconPanaderia!: Leaflet.Icon;
-  iconRestauranteSelected!: Leaflet.Icon;
-  iconPanaderiaSelected!: Leaflet.Icon;
-  iconUsuario!: Leaflet.Icon;
+  negocios = signal<NegocioMapa[]>([]);
+  categoriaActiva = signal<string | null>(null);
+  busqueda = signal('');
+  seleccionado = signal<NegocioMapa | null>(null);
+  centro = signal<{ lat: number; lng: number } | null>(null);
+  errorMapa = signal(false);
 
-  constructor(private negociosService: NegociosService) {}
+  cuentas = computed(() => negociosPorCategoria(this.negocios()));
 
-  checkRole(): void {
-    const token = localStorage.getItem('token');
-    if (token) {
-      const payload = JSON.parse(atob(token.split('.')[1]));
-      this.isAdmin = payload.role === 'admin';
-    }
-  }
+  /** Filtros: «Todos» y una opción por cada categoría que tenga algún negocio. */
+  filtros = computed(() => {
+    const total = this.negocios().length;
+    const presentes = [...new Set(this.negocios().map(n => n.categoria))];
+    return [
+      { clave: null as string | null, texto: `Todos · ${total}` },
+      ...presentes.map(c => ({
+        clave: c as string | null,
+        texto: `${categoria(c).plural} · ${this.negocios().filter(n => n.categoria === c).length}`,
+      })),
+    ];
+  });
+
+  /** Negocios visibles, ordenados por distancia al centro del mapa. */
+  visibles = computed(() => {
+    const lista = filtrarNegocios(this.negocios(), this.categoriaActiva(), this.busqueda()) as NegocioMapa[];
+    const c = this.centro();
+    if (!c) return lista;
+    return [...lista].sort((a, b) => this.distancia(a, c) - this.distancia(b, c));
+  });
+
   ngOnInit(): void {
-    this.cargarNegocios();
+    this.negociosService.obtenerNegocios().subscribe({
+      next: negocios => {
+        this.negocios.set(negocios.map(n => ({ ...n, ciudad: ciudadDe(n.direccion) })));
+        this.pintarMarcadores();
+      },
+      error: err => console.error('Error al cargar los negocios:', err),
+    });
   }
 
   async ngAfterViewInit(): Promise<void> {
@@ -73,18 +98,14 @@ export class MapaComponent implements OnInit, AfterViewInit, OnDestroy {
       await cargarLeaflet();
     } catch (error) {
       console.error('No se ha podido cargar el mapa:', error);
+      this.errorMapa.set(true);
       return;
     }
     // Si se ha salido de la página mientras se descargaba, ya no hay donde pintar el mapa
     if (this.destruido) return;
-
-    this.crearIconos();
     this.iniciarMapa();
-    this.obtenerUbicacionUsuario();
     // Los negocios pueden haber llegado antes que Leaflet: pintarlos ahora
-    if (this.negocios.length) {
-      this.filtrarPorCategorias();
-    }
+    this.pintarMarcadores();
   }
 
   ngOnDestroy(): void {
@@ -92,296 +113,139 @@ export class MapaComponent implements OnInit, AfterViewInit, OnDestroy {
     this.map?.remove();
   }
 
-  private crearIconos(): void {
-    this.iconRestaurante = icono('/assets/iconos/menu.png', 30);
-    this.iconPanaderia = icono('/assets/iconos/panaderia.png', 30);
-    this.iconRestauranteSelected = icono('/assets/iconos/menu.png', 40);
-    this.iconPanaderiaSelected = icono('/assets/iconos/panaderia.png', 40);
-    this.iconUsuario = icono('/assets/iconos/mi-ubicacion.png', 30, 15);
-  }
-
-  abrirModal(negocio: Negocio): void {
-    this.negocioSeleccionado = negocio;
-    this.mostrarModal = true;
-    
-    // Actualizar icono si existe un mapa
-    if (this.map && this.markerClusterGroup) {
-      // Restaurar icono anterior si existe
-      if (this.currentSelectedMarker) {
-        const anterior = this.negocios.find(n =>
-          Number(n.latitud) === this.currentSelectedMarker?.getLatLng().lat &&
-          Number(n.longitud) === this.currentSelectedMarker?.getLatLng().lng
-        );
-        this.currentSelectedMarker.setIcon(this.iconoPara(anterior?.categoria));
-      }
-      
-      // Buscar y actualizar el icono del marcador correspondiente
-      this.markerClusterGroup.getLayers().forEach((layer: any) => {
-        if (layer instanceof L.Marker) {
-          const markerLatLng = layer.getLatLng();
-          if (negocio.latitud && negocio.longitud) {
-            const negocioLatLng = L.latLng(+negocio.latitud, +negocio.longitud);
-            
-            if (markerLatLng.lat === negocioLatLng.lat && markerLatLng.lng === negocioLatLng.lng) {
-              layer.setIcon(this.iconoPara(negocio.categoria, true));
-              this.currentSelectedMarker = layer;
-            }
-          }
-        }
-      });
-    }
-  }
-
-  // Las categorías sin icono propio (pizzeria, centro social, otros...) usan el de
-  // restaurante, para que ningún negocio se quede fuera del mapa
-  iconoPara(categoria: string | undefined, seleccionado = false): Leaflet.Icon {
-    if (categoria === 'panaderia') {
-      return seleccionado ? this.iconPanaderiaSelected : this.iconPanaderia;
-    }
-    return seleccionado ? this.iconRestauranteSelected : this.iconRestaurante;
-  }
-
-cerrarModal(): void {
-  this.mostrarModal = false;
-  this.negocioSeleccionado = null;
-}
-
-  iniciarMapa(): void {
+  private iniciarMapa(): void {
     this.map = L.map('map', {
       worldCopyJump: false,
-      maxBounds: L.latLngBounds(
-        L.latLng(-90, -180),
-        L.latLng(90, 180)
-      ),
-      minZoom: 3
-    }).setView([40.4637, -3.7492], 7);
+      maxBounds: L.latLngBounds(L.latLng(-90, -180), L.latLng(90, 180)),
+      minZoom: 3,
+      zoomControl: false,
+    }).setView([40.4637, -3.7492], 6);
 
-    if (this.map) {
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        noWrap: true,
-        bounds: [[-90, -180], [90, 180]],
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      }).addTo(this.map);
+    L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(this.map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      noWrap: true,
+      bounds: [[-90, -180], [90, 180]],
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(this.map);
 
-      this.map.on('moveend', () => {
-        this.actualizarNegociosCercanos();
-      });
-    } else {
-      console.error('Error al inicializar el mapa');
-    }
-  }
-
-  obtenerUbicacionUsuario(): void {
-    if (!this.map) return;
-    
-    if ('geolocation' in navigator) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const { latitude, longitude } = position.coords;
-          
-          // Centrar el mapa en la ubicación del usuario
-          this.map?.setView([latitude, longitude], 10);
-          
-          // Añadir un marcador para la ubicación del usuario
-          L.marker([latitude, longitude], {
-            icon: this.iconUsuario
-          }).addTo(this.map!)
-            .bindPopup('Tu ubicación actual')
-            .openPopup();
-            
-          // Actualizar negocios cercanos basados en la nueva ubicación
-          this.actualizarNegociosCercanos();
-        },
-        (error) => {
-          console.error('Error al obtener la ubicación:', error);
-          // Usar ubicación predeterminada en caso de error
-          this.usarUbicacionPredeterminada();
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 5000,
-          maximumAge: 0
-        }
-      );
-    } else {
-      console.log('Geolocalización no disponible');
-      this.usarUbicacionPredeterminada();
-    }
-  }
-
-  usarUbicacionPredeterminada(): void {
-    if (!this.map) return;
-    
-    const ubicacionesEspaña: { [key: string]: [number, number] } = {
-      peninsula: [40.4637, -3.7492],
-      canarias: [28.2916, -16.6291],
-      baleares: [39.5696, 2.6502],
+    const actualizarCentro = () => {
+      const c = this.map!.getCenter();
+      this.centro.set({ lat: c.lat, lng: c.lng });
     };
-    
-    this.map.setView(ubicacionesEspaña['peninsula'], 7);
+    this.map.on('moveend', actualizarCentro);
+    actualizarCentro();
   }
 
-  cargarNegocios(): void {
-      this.negociosService.obtenerNegocios().subscribe((negocios: Negocio[]) => {
-          this.negocios = negocios;
-          this.agregaMarkers();
-          this.actualizarFiltrados();
-          }, (error) => {
-        console.error('Error al cargar los negocios:', error);
-      });
+  private icono(n: Negocio, seleccionado = false): Leaflet.DivIcon {
+    const tamano = seleccionado ? 40 : 26;
+    return L.divIcon({
+      className: '',
+      html: `<span class="marcador marcador-${categoria(n.categoria).color}${seleccionado ? ' marcador-activo' : ''}"></span>`,
+      iconSize: [tamano, tamano],
+      iconAnchor: [tamano / 2, tamano / 2],
+    });
   }
 
-  actualizarFiltrados(): void {
-    this.negociosFiltrados = this.negocios.filter(
-      (negocio) => !this.categoriaSeleccionada || negocio.categoria === this.categoriaSeleccionada
-    );
-  }
-
-  toggleCategoriaSeleccionada(categoria: string, event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-  
-    if (checked) {
-      this.categoriasSeleccionadas.push(categoria);
-    } else {
-      this.categoriasSeleccionadas = this.categoriasSeleccionadas.filter(
-        (c) => c !== categoria
-      );
-    }
-    this.filtrarPorCategorias();
-  }
-  
-  agregaMarkers(negocios: Negocio[] = this.negocios): void {
+  /** Pinta los marcadores de los negocios del filtro actual. */
+  pintarMarcadores(): void {
     if (!this.map) return;
+    if (this.grupo) this.map.removeLayer(this.grupo);
+    this.marcadores.clear();
 
-    this.limpiarMarkers();
-    
-    this.markerClusterGroup = L.markerClusterGroup({
+    this.grupo = L.markerClusterGroup({
       disableClusteringAtZoom: 15,
       spiderfyOnMaxZoom: true,
-      showCoverageOnHover: true,
-      zoomToBoundsOnClick: true,
-      maxClusterRadius: 50 
+      showCoverageOnHover: false,
+      maxClusterRadius: 50,
+      iconCreateFunction: cluster => L.divIcon({
+        className: '',
+        html: `<span class="grupo-marcadores">${cluster.getChildCount()}</span>`,
+        iconSize: [48, 48],
+      }),
     });
 
-    negocios.forEach((negocio) => {
-      if (negocio.latitud && negocio.longitud) {
-        const lat = +negocio.latitud;
-        const lng = +negocio.longitud;
-
-      if (!isNaN(lat) && !isNaN(lng)) {
-        const marker = L.marker([lat, lng], { icon: this.iconoPara(negocio.categoria) });
-
-        // Clic en el marcador: el mismo modal que al elegir el negocio en la lista
-        // (abrirModal ya se encarga de resaltar el icono)
-        marker.on('click', () => {
-          this.irACard(negocio.id_negocio);
-          this.abrirModal(negocio);
-        });
-        
-        // Añadir el marcador al grupo de clusters
-        if (this.markerClusterGroup) {
-          this.markerClusterGroup.addLayer(marker);
-        }
-      } else {
-        console.error('Coordenadas inválidas para el negocio:', negocio);
-      }
-    } else {
-      console.error('Faltan coordenadas para el negocio:', negocio);
+    for (const n of filtrarNegocios(this.negocios(), this.categoriaActiva(), this.busqueda()) as NegocioMapa[]) {
+      const lat = Number(n.latitud);
+      const lng = Number(n.longitud);
+      if (!n.latitud || !n.longitud || isNaN(lat) || isNaN(lng)) continue;
+      const marcador = L.marker([lat, lng], {
+        icon: this.icono(n, this.seleccionado()?.id_negocio === n.id_negocio),
+        title: n.nombre,
+        alt: n.nombre,
+      });
+      marcador.on('click', () => this.seleccionar(n, false));
+      this.marcadores.set(n.id_negocio, marcador);
+      this.grupo.addLayer(marcador);
     }
-  });
-  
-  if (this.markerClusterGroup) {
-    this.map.addLayer(this.markerClusterGroup);
-  }
-}
-
-  irACard(id_negocio: number): void {
-    const cardElement = document.getElementById(`card-${id_negocio}`);
-    if (cardElement) {
-      cardElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      this.negocios.forEach((n) => (n.seleccionado = false));
-      const negocio = this.negocios.find((n) => n.id_negocio === id_negocio);
-      if (negocio) negocio.seleccionado = true;
-    }
+    this.map.addLayer(this.grupo);
   }
 
-  seleccionarNegocio(negocio: Negocio): void {
-    if (!this.map) return;
-    if (negocio.latitud && negocio.longitud) {
-      const lat = +negocio.latitud;
-      const lng = +negocio.longitud;
-  
-      if (!isNaN(lat) && !isNaN(lng)) {
-        this.map.setView([lat, lng], 14);
-  
-        this.negocios.forEach((n) => (n.seleccionado = false));
-        negocio.seleccionado = true;
-      }
-    } else {
-      console.error('Coordenadas inválidas para el negocio:', negocio);
+  elegirCategoria(clave: string | null): void {
+    this.categoriaActiva.set(clave);
+    this.pintarMarcadores();
+  }
+
+  buscar(texto: string): void {
+    this.busqueda.set(texto);
+    this.pintarMarcadores();
+  }
+
+  /** Selecciona un negocio: resalta su marcador y, si viene de la lista, centra el mapa en él. */
+  seleccionar(n: NegocioMapa, centrar = true): void {
+    const anterior = this.seleccionado();
+    if (anterior) this.marcadores.get(anterior.id_negocio)?.setIcon(this.icono(anterior));
+    this.seleccionado.set(n);
+    this.marcadores.get(n.id_negocio)?.setIcon(this.icono(n, true));
+
+    if (centrar && this.map && n.latitud && n.longitud) {
+      this.map.setView([Number(n.latitud), Number(n.longitud)], 15);
+    }
+    if (!centrar && typeof document !== 'undefined') {
+      document.getElementById(`negocio-${n.id_negocio}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
   }
 
-  calcularDistancia(lat1: number, lng1: number, lat2: number, lng2: number): number {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * (Math.PI / 180);
-    const dLng = (lng2 - lng1) * (Math.PI / 180);
-    const a =
-      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(lat1 * (Math.PI / 180)) * Math.cos(lat2 * (Math.PI / 180)) *
-      Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    return R * c;
-  }
-  
-  actualizarNegociosCercanos(): void {
-    if (!this.map) return;
-    const centro = this.map.getCenter();
-    const latCentro = centro.lat;
-    const lngCentro = centro.lng;
-  
-    this.negocios.forEach((negocio) => {
-      if (negocio.latitud && negocio.longitud) {
-        negocio.distancia = this.calcularDistancia(
-          latCentro,
-          lngCentro,
-          +negocio.latitud,
-          +negocio.longitud
-        );
-      }
-    });
-    this.negocios.sort((a, b) => (a.distancia || 0) - (b.distancia || 0));
+  cerrarFicha(): void {
+    const n = this.seleccionado();
+    if (n) this.marcadores.get(n.id_negocio)?.setIcon(this.icono(n));
+    this.seleccionado.set(null);
   }
 
-  seleccionarCategoria(categoria: string | null): void {
-    this.categoriaSeleccionada = categoria;
-    this.actualizarFiltrados();
-    this.filtrarPorCategorias();
-  }
-
-  filtrarPorCategorias(): void {
-    if (this.categoriasSeleccionadas.length === 0) {
-      this.agregaMarkers(); // Muestra todos los negocios
-      return;
-    }
-  
-    const negociosFiltrados = this.negocios.filter(
-      negocio => this.categoriasSeleccionadas.includes(negocio.categoria)
+  cercaDeMi(): void {
+    if (!this.map || !('geolocation' in navigator)) return;
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const { latitude, longitude } = pos.coords;
+        this.map?.setView([latitude, longitude], 11);
+        this.marcadorUsuario?.remove();
+        this.marcadorUsuario = L.marker([latitude, longitude], {
+          icon: L.divIcon({ className: '', html: '<span class="marcador-usuario"></span>', iconSize: [22, 22] }),
+          title: 'Tu ubicación',
+        }).addTo(this.map!);
+      },
+      err => console.error('Error al obtener la ubicación:', err),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 },
     );
-  
-    this.limpiarMarkers();
-    this.agregaMarkers(negociosFiltrados);
   }
-  
-  limpiarMarkers(): void {
-    if (!this.map) return;
-    
-    if (this.markerClusterGroup) {
-      this.map.removeLayer(this.markerClusterGroup);
-      this.markerClusterGroup = null;
-    }
-    
-    // Reiniciar marker seleccionado
-    this.currentSelectedMarker = null;
+
+  private distancia(n: Negocio, c: { lat: number; lng: number }): number {
+    return n.latitud && n.longitud ? distanciaKm(c.lat, c.lng, Number(n.latitud), Number(n.longitud)) : Infinity;
+  }
+
+  distanciaTexto(n: Negocio): string {
+    const c = this.centro();
+    if (!c) return '';
+    const km = this.distancia(n, c);
+    if (!isFinite(km)) return '';
+    return km < 1 ? `${Math.round(km * 1000)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+  }
+
+  textoCategoria(c: string | undefined): string { return categoria(c).texto; }
+  colorCategoria(c: string | undefined): string { return `var(--color-${categoria(c).color})`; }
+  textoRed(n: Negocio): string { return textoRedSocial(n.tipoRedSocial); }
+
+  comoLlegar(n: Negocio): string {
+    const destino = n.latitud && n.longitud ? `${n.latitud},${n.longitud}` : (n.direccion ?? n.nombre);
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
   }
 }

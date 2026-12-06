@@ -1,16 +1,35 @@
-.parallax-bg {
-    background-image: url("/assets/img/mate-bunkers.webp");
-    background-size: cover;
-    background-attachment: fixed;
-    background-position: 0 75%;;
-  }
-  .hover-tilt:hover {
-    transform: scale(1.05) rotate(1deg);
-    transition: transform 0.3s ease-in-out;
-  }
+:host { display: block; }
 
-  @media (max-width: 1200px) {
-    .parallax-bg {
-      background-position: bottom;
-    }
-  }
+/* Retrato con un bloque amarillo plano desplazado detrás (no es una sombra) */
+.retrato {
+  position: relative;
+  width: 232px;
+  height: 232px;
+}
+.retrato-fondo {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 218px;
+  height: 218px;
+  background: var(--color-accent);
+}
+.retrato picture {
+  position: relative;
+  display: block;
+  width: 218px;
+  height: 218px;
+}
+
+/* Hitos de la línea de tiempo */
+.hito {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding-top: 1.75rem;
+  padding-bottom: 1.75rem;
+}
+.hito + .hito { border-top: 1.5px solid var(--color-border); }
+@media (min-width: 768px) {
+  .hito + .hito { border-top: 0; }
+}
