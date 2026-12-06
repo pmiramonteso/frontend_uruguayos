@@ -42,6 +42,13 @@ cp -p "$HT" "$HT.antes-del-despliegue"
   echo 'RewriteCond %{HTTP_HOST} ^www\. [NC]'
   echo 'RewriteCond %{HTTP_HOST} ^(?:www\.)?(.+)$ [NC]'
   echo 'RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]'
+  # Páginas con sus etiquetas para compartir (las genera scripts/paginas-seo.mjs): si existe
+  # /paginas/<ruta>.html, se sirve esa copia de index.html (p. ej. /blog/3 -> /paginas/blog/3.html).
+  # Si no existe, la petición sigue a las reglas de la SPA de siempre.
+  echo 'RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$'
+  echo 'RewriteCond %{DOCUMENT_ROOT}/paginas%{REQUEST_URI}.html -f'
+  echo 'RewriteCond %{REQUEST_URI} ^/([a-z0-9-]+(?:/[0-9]+)?)$'
+  echo 'RewriteRule ^ /paginas/%1.html [L]'
   echo "$FIN"
   echo
   # Quitar el bloque de despliegues anteriores (y las líneas en blanco que deja delante)

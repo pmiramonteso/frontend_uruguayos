@@ -3,5 +3,9 @@ Disallow: /admin
 Disallow: /perfil
 Disallow: /login
 Disallow: /registro
+Disallow: /recuperar-password
+Disallow: /change-password
+# Copias internas de las páginas con sus etiquetas para compartir (se sirven en su ruta normal)
+Disallow: /paginas/
 
 Sitemap: https://uruguayosenespanya.com/sitemap.xml

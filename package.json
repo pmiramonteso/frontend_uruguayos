@@ -6,7 +6,8 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "seo": "node scripts/paginas-seo.mjs"
   },
   "private": true,
   "dependencies": {

@@ -6,17 +6,27 @@ import { ActivatedRouteSnapshot, RouterStateSnapshot, TitleStrategy } from '@ang
 const SITIO = 'Uruguayos en España';
 const URL_SITIO = 'https://uruguayosenespanya.com';
 const DESCRIPCION_POR_DEFECTO =
-  'Comunidad de uruguayos en España: eventos, negocios uruguayos en el mapa, noticias y datos sobre la emigración uruguaya.';
+  'Uruguayos en España: la comunidad uruguaya en España. Agenda de eventos, mapa de negocios uruguayos, revista y datos sobre la emigración uruguaya.';
+/** Imagen para compartir por defecto (plantilla en scripts/imagen-compartir.html) */
+export const IMAGEN_COMPARTIR = URL_SITIO + '/assets/img/og-uruguayos-en-espana.jpg';
+
+export interface ExtrasSeo {
+  /** URL absoluta de la imagen para compartir; por defecto, IMAGEN_COMPARTIR */
+  imagen?: string;
+  /** 'article' para las notas; por defecto 'website' */
+  tipo?: 'website' | 'article';
+}
 
 // Título, descripción, URL canónica y Open Graph de cada página.
-// Google ejecuta JavaScript y ve estos valores; WhatsApp o Facebook no, y usan los de index.html.
+// Google ejecuta JavaScript y ve estos valores; WhatsApp o Facebook no: para ellos, cada ruta pública
+// se sirve con estas mismas etiquetas ya escritas en el HTML (scripts/paginas-seo.mjs).
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private title = inject(Title);
   private meta = inject(Meta);
   private document = inject(DOCUMENT);
 
-  setPagina(titulo: string | undefined, descripcion?: string, noindex = false): void {
+  setPagina(titulo: string | undefined, descripcion?: string, noindex = false, extras: ExtrasSeo = {}): void {
     const tituloCompleto = titulo ? `${titulo} | ${SITIO}` : SITIO;
     const desc = descripcion || DESCRIPCION_POR_DEFECTO;
     // Siempre el dominio de producción: staging no se indexa y así no compite con él
@@ -27,6 +37,11 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:title', content: tituloCompleto });
     this.meta.updateTag({ property: 'og:description', content: desc });
     this.meta.updateTag({ property: 'og:url', content: url });
+    this.meta.updateTag({ property: 'og:type', content: extras.tipo ?? 'website' });
+    this.meta.updateTag({ property: 'og:image', content: extras.imagen ?? IMAGEN_COMPARTIR });
+    this.meta.updateTag({ name: 'twitter:title', content: tituloCompleto });
+    this.meta.updateTag({ name: 'twitter:description', content: desc });
+    this.meta.updateTag({ name: 'twitter:image', content: extras.imagen ?? IMAGEN_COMPARTIR });
     this.meta.updateTag({ name: 'robots', content: noindex ? 'noindex, nofollow' : 'index, follow' });
     this.setCanonical(url);
   }

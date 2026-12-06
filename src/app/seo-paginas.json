@@ -1,0 +1,30 @@
+{
+  "home": {
+    "titulo": "Comunidad uruguaya en España",
+    "descripcion": "Uruguayos en España: la comunidad uruguaya en España. Agenda de eventos, mapa de negocios uruguayos, revista y datos sobre la emigración uruguaya."
+  },
+  "blog": {
+    "titulo": "Revista: historias y noticias de Uruguay y España",
+    "descripcion": "Notas sobre la comunidad uruguaya en España y los hilos que unen a los dos países: música, arte, biografías y uruguayos por el mundo."
+  },
+  "calendario": {
+    "titulo": "Agenda de eventos uruguayos en España",
+    "descripcion": "Conciertos, peñas, candombe, carnaval y encuentros de la comunidad uruguaya en España."
+  },
+  "mapa": {
+    "titulo": "Mapa de negocios uruguayos en España",
+    "descripcion": "¿Dónde encontrar un chivito? Restaurantes, panaderías y tiendas uruguayas en España, en el mapa."
+  },
+  "graficos": {
+    "titulo": "Uruguayos en España en cifras",
+    "descripcion": "Cuántos uruguayos viven en España, con qué nacionalidad y en qué países del mundo: los datos de la emigración uruguaya."
+  },
+  "presentacion": {
+    "titulo": "Nuestra historia",
+    "descripcion": "Quiénes somos y cómo nació Uruguayos en España, la comunidad que conecta a los uruguayos en España desde 2021."
+  },
+  "cookies": {
+    "titulo": "Política de cookies",
+    "descripcion": "Qué cookies usa Uruguayos en España y cómo cambiar tu elección."
+  }
+}
