@@ -151,15 +151,15 @@
 
         <div class="mt-2 flex items-center gap-4">
           @if(negocio.tipoRedSocial === 'instagram') {
-          <i class="fab fa-instagram text-pink-500 text-xl"></i>
+          <app-icono nombre="instagram" [tamano]="24" class="text-pink-500" />
           } @if(negocio.tipoRedSocial === 'twitter') {
-          <i class="fab fa-twitter text-blue-400 text-xl"></i>
+          <app-icono nombre="x" [tamano]="24" class="text-blue-400" />
           } @if(negocio.tipoRedSocial === 'facebook') {
-          <i class="fab fa-facebook text-blue-600 text-xl"></i>
+          <app-icono nombre="facebook" [tamano]="24" class="text-blue-600" />
           } @if(negocio.tipoRedSocial === 'youtube') {
-          <i class="fab fa-youtube text-red-500 text-xl"></i>
+          <app-icono nombre="youtube" [tamano]="24" class="text-red-500" />
           } @if(negocio.tipoRedSocial === 'pagina_web') {
-          <i class="fas fa-globe text-green-500 text-xl"></i>
+          <app-icono nombre="mundo" [tamano]="24" class="text-green-500" />
           }
 
           <a

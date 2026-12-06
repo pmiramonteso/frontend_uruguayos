@@ -5,9 +5,11 @@ import { Negocio } from '../../../interface/negocio';
 import { NotificacionesService } from '../../../service/notificaciones.service';
 
 
+import { IconoComponent } from '../../icono/icono.component';
+
 @Component({
     selector: 'app-negocios-admin',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, IconoComponent],
     templateUrl: './negocios-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './negocios-admin.component.scss'

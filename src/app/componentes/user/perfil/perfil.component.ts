@@ -3,9 +3,11 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../../service/auth.service';
 import { environment } from '../../../environments/environment';
 import { NotificacionesService } from '../../../service/notificaciones.service';
+import { IconoComponent } from '../../icono/icono.component';
+
 @Component({
     selector: 'app-perfil',
-    imports: [],
+    imports: [IconoComponent],
     templateUrl: './perfil.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './perfil.component.scss'

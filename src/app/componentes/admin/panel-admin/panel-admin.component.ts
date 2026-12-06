@@ -2,10 +2,12 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../../service/auth.service';
 import { environment } from '../../../environments/environment';
+import { IconoComponent } from '../../icono/icono.component';
 
 @Component({
   selector: 'app-panel-admin',
   standalone: true,
+  imports: [IconoComponent],
   templateUrl: './panel-admin.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./panel-admin.component.scss']

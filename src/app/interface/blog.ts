@@ -6,4 +6,6 @@ export interface Blog {
     categoria: string;
     photo?: string;
     status: boolean;
+    createdAt?: string;
+    updatedAt?: string;
   }
