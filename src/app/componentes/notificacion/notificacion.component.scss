@@ -1,21 +1,24 @@
+// Aviso arriba del todo: franja plana con filete, sin sombra
 .notification {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    padding: 10px 20px;
-    border-radius: 0;
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
-    z-index: 1000;
-    color: #fff;
-    text-align: center;
-    transition: opacity 0.3s ease;
-  }
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  z-index: 1001;
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-align: center;
+  border-bottom: 1.5px solid var(--color-border);
+  transition: opacity 0.3s ease;
+}
 
-  .success {
-    background-color: #28a745;
-  }
-  
-  .error {
-    background-color: #e24f5e;
-  }
+.success {
+  background-color: var(--color-accent);
+  color: var(--color-accent-foreground);
+}
+
+.error {
+  background-color: var(--color-primary);
+  color: var(--color-primary-foreground);
+}

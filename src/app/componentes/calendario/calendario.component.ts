@@ -1,259 +1,157 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, AfterViewInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
-import { EventosService } from '../../service/eventos.service';
+import { Component, ChangeDetectionStrategy, computed, inject, signal, viewChild } from '@angular/core';
+import { CurrencyPipe, DatePipe, NgTemplateOutlet } from '@angular/common';
+import { FullCalendarModule, FullCalendarComponent } from '@fullcalendar/angular';
+import { CalendarOptions, DatesSetArg, EventClickArg } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { FullCalendarModule, FullCalendarComponent } from '@fullcalendar/angular';
-import { CalendarOptions } from '@fullcalendar/core';
-import { FooterComponent } from '../footer/footer.component';
 import esLocale from '@fullcalendar/core/locales/es';
+import { EventosService } from '../../service/eventos.service';
+import { Evento } from '../../interface/evento';
+import { FooterComponent } from '../footer/footer.component';
+import { IconoComponent } from '../icono/icono.component';
 import { environment } from '../../environments/environment';
+import { hoyISO } from '../home/home.datos';
+
+export interface EventoAgenda extends Evento {
+  indice: number;
+  imagen: string;
+}
+
+/**
+ * Los colores que se eligen al crear un evento se guardan con su nombre (pastelBlue...).
+ * Aquí solo se traducen a la paleta de la web para pintarlos; en la base de datos no cambia nada.
+ */
+const COLORES_EVENTO: Record<string, { fondo: string; texto: string }> = {
+  pastelYellow: { fondo: 'var(--color-amarillo)', texto: 'var(--color-negro)' },
+  pastelOrange: { fondo: 'var(--color-naranja)', texto: 'var(--color-negro)' },
+  pastelRed: { fondo: 'var(--color-rojo)', texto: 'var(--color-blanco)' },
+  pastelBlue: { fondo: 'var(--color-azul)', texto: 'var(--color-blanco)' },
+  pastelIndigo: { fondo: 'var(--color-azul)', texto: 'var(--color-blanco)' },
+  pastelGreen: { fondo: 'var(--color-negro)', texto: 'var(--color-blanco)' },
+  pastelVioleta: { fondo: 'var(--color-negro)', texto: 'var(--color-blanco)' },
+};
+const COLOR_POR_DEFECTO = { fondo: 'var(--color-azul)', texto: 'var(--color-blanco)' };
 
 @Component({
-    selector: 'app-calendario',
-    imports: [CommonModule, FullCalendarModule, FooterComponent ],
-    templateUrl: './calendario.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    styleUrl: './calendario.component.scss'
+  selector: 'app-calendario',
+  imports: [FullCalendarModule, FooterComponent, IconoComponent, DatePipe, CurrencyPipe, NgTemplateOutlet],
+  templateUrl: './calendario.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styleUrl: './calendario.component.scss',
+  host: { '(document:keydown.escape)': 'cerrarModal()' },
 })
+export class CalendarioComponent {
+  private eventosService = inject(EventosService);
+  private readonly imagenPorDefecto = 'assets/img/default-blog.webp';
 
-export class CalendarioComponent implements OnInit, AfterViewInit, OnDestroy {
-  @ViewChild('calendar') calendarComponent!: FullCalendarComponent;
-  eventos: any[] = [];
-  eventoSeleccionado: any = null;
-  defaultImageUrl: string = 'assets/img/default-blog.webp';
-  private resizeListener: () => void;
-  proximosEventos: any[] = [];
-  eventosVisibles: number = 10;
-  hayMasEventos: boolean = false;
+  private calendario = viewChild<FullCalendarComponent>('calendar');
 
-  calendarOptions: CalendarOptions = {
-    locale: esLocale, 
+  vista = signal<'lista' | 'calendario'>('lista');
+  eventos = signal<EventoAgenda[]>([]);
+  cargando = signal(true);
+  seleccionado = signal<EventoAgenda | null>(null);
+  tituloMes = signal('');
+  vistaCalendario = signal<'dayGridMonth' | 'dayGridWeek'>('dayGridMonth');
+  pasadosVisibles = signal(6);
+
+  private hoy = hoyISO();
+  private fin = (e: Evento) => (e.fecha_fin || e.fecha).slice(0, 10);
+
+  /** Eventos que aún no han terminado, del más cercano al más lejano. */
+  proximos = computed(() =>
+    this.eventos().filter(e => this.fin(e) >= this.hoy).sort((a, b) => a.fecha.localeCompare(b.fecha))
+  );
+
+  /** Eventos ya terminados, del más reciente al más antiguo. */
+  pasados = computed(() =>
+    this.eventos().filter(e => this.fin(e) < this.hoy).sort((a, b) => b.fecha.localeCompare(a.fecha))
+  );
+
+  calendarOptions = computed<CalendarOptions>(() => ({
+    locale: esLocale,
     initialView: 'dayGridMonth',
     headerToolbar: false,
-    footerToolbar: false,
     plugins: [dayGridPlugin, interactionPlugin],
-    events: this.eventos,
-    eventClick: this.mostrarModal.bind(this),
     showNonCurrentDates: false,
     fixedWeekCount: false,
-    eventContent: this.renderEventContent.bind(this),
-    eventDidMount: this.handleEventMount.bind(this)
-};
-
-  constructor(private eventosService: EventosService) {
-    this.resizeListener = () => this.ajustarCalendarioResponsivo();
-    this.obtenerEventos();
-    this.eventosService.getEventosActualizados().subscribe(() => {
-      this.obtenerEventos();
-    });
-  }
-
-  ngOnInit() {
-    this.ajustarCalendarioResponsivo();
-    window.addEventListener('resize', this.resizeListener);
-  }
-  
-  ngAfterViewInit() {
-    if (this.calendarComponent) {
-      this.configurarControlesPersonalizados();
-      this.actualizarTitulo();
-    } else {
-      console.error('Componente calendario no inicializado');
-    }
-  }
-
-  private renderEventContent(eventInfo: any) {
-    return {
-      html: `
-        <div class="event-content">
-          <div class="event-title">${eventInfo.event.title}</div>
-        </div>
-      `
-    };
-  }
-
-  private handleEventMount(info: any) {
-    info.el.classList.add('custom-calendar-event');
-  }
-
-  private configurarControlesPersonalizados() {
-    const calendarApi = this.calendarComponent.getApi();
-    
-    const prevButton = document.getElementById('btn-prev');
-    const nextButton = document.getElementById('btn-next');
-    const todayButton = document.getElementById('btn-today');
-    const monthButton = document.getElementById('btn-month');
-    const weekButton = document.getElementById('btn-week');
-    const dayButton = document.getElementById('btn-day');
-
-    if (prevButton) {
-      prevButton.addEventListener('click', () => {
-        calendarApi.prev();
-        this.actualizarTitulo();
-      });
-    }
-    
-    if (nextButton) {
-      nextButton.addEventListener('click', () => {
-        calendarApi.next();
-        this.actualizarTitulo();
-      });
-    }
-    
-    if (todayButton) {
-      todayButton.addEventListener('click', () => {
-        calendarApi.today();
-        this.actualizarTitulo();
-      });
-    }
-
-    if (monthButton) {
-      monthButton.addEventListener('click', () => {
-        calendarApi.changeView('dayGridMonth');
-        this.actualizarBotonesVista('btn-month');
-      });
-    }
-    
-    if (weekButton) {
-      weekButton.addEventListener('click', () => {
-        calendarApi.changeView('dayGridWeek');
-        this.actualizarBotonesVista('btn-week');
-      });
-    }
-    
-    if (dayButton) {
-      dayButton.addEventListener('click', () => {
-        calendarApi.changeView('dayGridDay');
-        this.actualizarBotonesVista('btn-day');
-      });
-    }
-  }
-  
-  private actualizarTitulo() {
-    if (!this.calendarComponent) return;
-    
-    const calendarApi = this.calendarComponent.getApi();
-    const currentDate = calendarApi.getDate();
-    
-    const month = currentDate.toLocaleString('es', { month: 'long' });
-    const year = currentDate.getFullYear();
-    const capitalizedMonth = month.charAt(0).toUpperCase() + month.slice(1);
-    
-    const tituloElement = document.getElementById('calendario-titulo');
-    if (tituloElement) {
-      tituloElement.textContent = `${capitalizedMonth} ${year}`;
-    }
-  }
-  
-  private actualizarBotonesVista(activeId: string) {
-    document.querySelectorAll('.view-btn').forEach(btn => {
-      btn.classList.remove('active', 'bg-teal-500', 'text-white');
-      btn.classList.add('hover:bg-teal-100');
-    });
-    
-    const activeBtn = document.getElementById(activeId);
-    if (activeBtn) {
-      activeBtn.classList.add('active', 'bg-teal-500', 'text-white');
-      activeBtn.classList.remove('hover:bg-teal-100');
-    }
-  }
-
-  private ajustarCalendarioResponsivo() {
-    const calendar = this.calendarComponent?.getApi();
-    if (calendar) {
-      calendar.updateSize();
-    }
-  }
-  ngOnDestroy() {
-    window.removeEventListener('resize', this.resizeListener);
-    
-    const buttons = ['btn-prev', 'btn-next', 'btn-today', 'btn-month', 'btn-week', 'btn-day'];
-    buttons.forEach(id => {
-      const button = document.getElementById(id);
-      if (button) {
-        button.replaceWith(button.cloneNode(true));
-      }
-    });
-  }
-
-  private mapearColor(color: string): string {
-    const colores: { [key: string]: string } = {
-      pastelYellow: '#ffca28',
-      pastelIndigo: '#ab47bc',
-      pastelBlue: '#26c6da',
-      pastelGreen: '#26a69a',
-      pastelOrange: '#ff7043',
-      pastelRed: '#ef5350',
-      pastelVioleta: '#7d54c4',
-    };
-    return colores[color] || '#a0c1e1';
-  }
-
-  obtenerEventos() {
-    this.eventosService.getEventos().subscribe((data) => {
-      this.eventos = data.map(evento => {
-        const colorValido = this.mapearColor(evento.color || '#0000FF');
-
-        const eventoFormateado = {
-        titulo: evento.titulo,
-        fecha: evento.fecha,
-        fecha_fin: evento.fecha_fin,
-        descripcion: evento.descripcion,
-        hora_inicio: evento.hora_inicio,
-        hora_fin: evento.hora_fin,
-        color: evento.color,
-        entrada: evento.entrada,
-        precio: evento.precio,
-        ubicacion: evento.ubicacion,
-        photo: evento.photo ?  `${environment.endpoint}assets/img/${evento.photo}` : this.defaultImageUrl,
-
-        // Formato de FullCalendar
-        title: evento.titulo,
-        start: evento.fecha,
-        end: evento.fecha_fin,
-        backgroundColor: colorValido,
-        textColor: '#ffffff',
-        className: 'custom-calendar-event'
+    height: 'auto',
+    events: this.eventos().map(e => {
+      const color = COLORES_EVENTO[e.color ?? ''] ?? COLOR_POR_DEFECTO;
+      return {
+        id: String(e.indice),
+        title: e.titulo,
+        start: e.fecha,
+        // FullCalendar toma el final como exclusivo: se suma un día para incluir el último
+        end: e.fecha_fin ? this.sumarDia(e.fecha_fin) : undefined,
+        allDay: true,
+        backgroundColor: color.fondo,
+        borderColor: 'var(--color-negro)',
+        textColor: color.texto,
       };
-      return eventoFormateado;
+    }),
+    eventClick: (info: EventClickArg) => {
+      info.jsEvent.preventDefault();
+      this.seleccionado.set(this.eventos()[Number(info.event.id)] ?? null);
+    },
+    datesSet: (info: DatesSetArg) => {
+      const t = info.view.title;
+      this.tituloMes.set(t.charAt(0).toUpperCase() + t.slice(1));
+    },
+  }));
+
+  constructor() {
+    this.obtenerEventos();
+    this.eventosService.getEventosActualizados().subscribe(() => this.obtenerEventos());
+  }
+
+  private obtenerEventos(): void {
+    this.eventosService.getEventos().subscribe({
+      next: data => {
+        this.eventos.set(data.map((e, indice) => ({
+          ...e,
+          indice,
+          imagen: e.photo ? `${environment.endpoint}assets/img/${e.photo}` : this.imagenPorDefecto,
+        })));
+        this.cargando.set(false);
+      },
+      error: err => {
+        console.error('Error al obtener los eventos', err);
+        this.cargando.set(false);
+      },
     });
-      this.calendarOptions.events = this.eventos.map(evento => ({
-        title: evento.title,
-        start: evento.start,
-        end: evento.end,
-        backgroundColor: evento.backgroundColor,
-        textColor: '#ffffff',
-        className: 'custom-calendar-event'
-      }));
-      this.calcularProximosEventos();
-    });
   }
 
-  private calcularProximosEventos() {
-    const hoy = new Date();
-    // Filtra eventos futuros por fecha
-    this.proximosEventos = this.eventos
-      .filter(evento => new Date(evento.fecha) >= hoy)
-      .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
-    
-    // Verifico si hay más de 10 eventos
-    this.hayMasEventos = this.proximosEventos.length > this.eventosVisibles;
+  private sumarDia(fecha: string): string {
+    const d = new Date(fecha.slice(0, 10) + 'T12:00:00');
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().slice(0, 10);
   }
 
-  verMasEventos() {
-    this.eventosVisibles += 10;
-    this.hayMasEventos = this.proximosEventos.length > this.eventosVisibles;
+  /** Fecha 'AAAA-MM-DD' como Date al mediodía, para que la zona horaria no cambie el día. */
+  fecha(valor: string | null | undefined): Date | null {
+    return valor ? new Date(valor.slice(0, 10) + 'T12:00:00') : null;
   }
 
-  mostrarModal(info: any) {
-    const evento = this.eventos.find(e => e.title === info.event.title);
-    this.eventoSeleccionado = evento;
+  private api() {
+    return this.calendario()?.getApi();
   }
-  seleccionarEvento(evento: any) {
-    this.eventoSeleccionado = evento;
+  anterior(): void { this.api()?.prev(); }
+  siguiente(): void { this.api()?.next(); }
+  irAHoy(): void { this.api()?.today(); }
+  cambiarVista(v: 'dayGridMonth' | 'dayGridWeek'): void {
+    this.vistaCalendario.set(v);
+    this.api()?.changeView(v);
   }
-  cerrarModal() {
-    this.eventoSeleccionado = null;
+
+  verMasPasados(): void {
+    this.pasadosVisibles.update(n => n + 6);
+  }
+
+  abrir(e: EventoAgenda): void {
+    this.seleccionado.set(e);
+  }
+
+  cerrarModal(): void {
+    this.seleccionado.set(null);
   }
 }

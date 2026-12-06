@@ -1,7 +1,7 @@
 import { Blog } from '../../interface/blog';
 import { Evento } from '../../interface/evento';
 import { Negocio } from '../../interface/negocio';
-import { agendaPortada, entradilla, hoyISO, negociosPorCategoria, notasRecientes } from './home.datos';
+import { agendaPortada, entradilla, hoyISO, negociosPorCategoria, nombreCategoria, notasRecientes } from './home.datos';
 
 const nota = (id: number, createdAt?: string, status = true): Blog =>
   ({ id_blog: id, titulo: `Nota ${id}`, contenido: '', categoria: 'General', status, createdAt });
@@ -72,5 +72,14 @@ describe('negociosPorCategoria', () => {
       { numero: 1, texto: 'panadería' },
       { numero: 1, texto: 'pizzería' },
     ]);
+  });
+});
+
+describe('nombreCategoria', () => {
+  it('pone la primera letra en mayúscula y usa «General» si no hay categoría', () => {
+    expect(nombreCategoria('biografias')).toBe('Biografias');
+    expect(nombreCategoria('Uruguayos por el mundo')).toBe('Uruguayos por el mundo');
+    expect(nombreCategoria('')).toBe('General');
+    expect(nombreCategoria(undefined)).toBe('General');
   });
 });

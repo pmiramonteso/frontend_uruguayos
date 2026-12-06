@@ -2,13 +2,13 @@
   display: inline-flex;
   align-items: center;
   min-height: 40px;
-  color: var(--color-papel);
+  color: var(--color-background);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
 }
 .enlace-pie:hover {
-  color: var(--color-sol);
+  color: var(--color-accent);
 }
 
 /* Retícula muy suave detrás de todo el pie */

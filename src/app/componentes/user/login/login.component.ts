@@ -5,9 +5,11 @@ import { Router } from '@angular/router';
 import { Access } from '../../../interface/access';
 import { NotificacionesService } from '../../../service/notificaciones.service';
 import { ModalService } from '../../../service/modal.service';
+import { IdentidadAccesoComponent } from '../identidad-acceso.component';
+
 @Component({
     selector: 'app-login',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, IdentidadAccesoComponent],
     templateUrl: './login.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './login.component.scss'

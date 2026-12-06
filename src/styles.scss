@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@plugin "daisyui";
 @config "../tailwind.config.js";
 
 /* ==========================================================================
@@ -32,17 +31,48 @@
   src: url('fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations');
 }
 
-/* Paleta sacada de las fotos de la comunidad (el termo, la yerba, el atardecer).
-   Genera las clases de Tailwind: bg-papel, text-tinta, border-tinta, text-bordo, font-display... */
+/* Paleta inspirada en el universalismo constructivo de Joaquín Torres García: primarios
+   intensos sobre crema, con negro para la estructura.
+   El blanco se usa en superficies (menús, campos, paneles) y en el texto de los botones rojos.
+   Fondo blanco; el crema, en superficies y bandas secundarias.
+   Reparto orientativo: 50 % blanco y crema · 20 % negro · 15 % amarillo · 10 % rojo · 5 % azul,
+   y el naranja como complemento puntual.
+
+   Usa siempre los tokens SEMÁNTICOS en los componentes (bg-background, text-foreground,
+   bg-primary, text-secondary, bg-accent, border-border, text-muted-foreground...).
+   Los de la paleta base (rojo, amarillo...) son para ilustraciones y la retícula animada.
+
+   Contraste (WCAG AA = 4,5:1 texto normal, 3:1 texto grande):
+   - sobre el fondo blanco: negro 17,9 · azul 8,3 · muted-foreground 9,5 · rojo 5,0
+   - sobre crema: negro 14,9 · azul 6,9 · muted-foreground 7,9
+   - blanco sobre rojo 5,0 (botones) · negro sobre amarillo 10,9 · negro sobre naranja 6,0
+   - rojo sobre crema 4,15: ahí SOLO texto grande (≥ 24 px) o elementos gráficos
+   - naranja (2,5-3:1) y amarillo (1,7:1): nunca como color de texto sobre fondos claros */
 @theme {
-  --color-papel: #FFFFFF;        /* fondo */
-  --color-tostado: #F4F2EE;      /* bandas */
-  --color-tinta: #1D1B18;        /* texto y filetes */
-  --color-tinta-suave: #4A453E;  /* texto secundario: 9,7:1 sobre blanco */
-  --color-bordo: #9E2F22;        /* acción principal: 7,4:1 sobre blanco */
-  --color-sol: #C99A3A;          /* sellos y foco; solo sobre tinta o como fondo de texto en tinta */
-  --color-celeste: #8EC3DD;      /* solo en el logo */
-  --color-gris-pie: #BDB5A6;     /* texto secundario sobre tinta */
+  /* Paleta base */
+  --color-rojo: #D52B20;
+  --color-amarillo: #F2C500;
+  --color-azul: #164E91;
+  --color-crema: #F5E9CE;
+  --color-negro: #171717;
+  --color-naranja: #E87532;
+  --color-blanco: #FFFFFF;
+
+  /* Tokens semánticos */
+  --color-background: var(--color-blanco);
+  --color-foreground: var(--color-negro);
+  --color-primary: var(--color-rojo);              /* botones y llamadas a la acción */
+  --color-primary-hover: #B8231A;                  /* rojo un punto más oscuro para :hover */
+  --color-primary-foreground: var(--color-blanco);
+  --color-secondary: var(--color-azul);            /* enlaces, antetítulos, detalles */
+  --color-secondary-foreground: var(--color-crema);
+  --color-accent: var(--color-amarillo);           /* fondos destacados, sellos, foco */
+  --color-accent-foreground: var(--color-negro);
+  --color-complementary: var(--color-naranja);     /* toques puntuales */
+  --color-border: var(--color-negro);              /* filetes y bordes */
+  --color-surface: var(--color-blanco);           /* menús, campos y modales */
+  --color-muted: var(--color-crema);               /* paneles y bandas secundarias */
+  --color-muted-foreground: #4A453E;               /* texto secundario */
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-lectura: 'Newsreader', Georgia, 'Times New Roman', serif;
@@ -51,17 +81,17 @@
 
 @layer base {
   html {
-    background-color: var(--color-papel);
-    color: var(--color-tinta);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
     -webkit-text-size-adjust: 100%;
   }
   body {
-    background-color: var(--color-papel);
-    color: var(--color-tinta);
+    background-color: var(--color-background);
+    color: var(--color-foreground);
     font-family: var(--font-sans);
   }
   :focus-visible {
-    outline: 3px solid var(--color-sol);
+    outline: 3px solid var(--color-secondary);
     outline-offset: 3px;
   }
 }
@@ -92,23 +122,25 @@
   cursor: pointer;
 }
 .boton:hover { transform: translateY(-2px); }
-.boton-bordo { background: var(--color-bordo); color: #FFF8EE; }
-.boton-bordo:hover { background: #84261B; }
-.boton-tinta { background: var(--color-tinta); color: var(--color-papel); }
-.boton-tinta:hover { background: #000; }
-.boton-sol { background: var(--color-sol); color: var(--color-tinta); font-weight: 700; }
-.boton-sol:hover { background: #D8AB4E; }
+.boton-primario { background: var(--color-primary); color: var(--color-primary-foreground); }
+.boton-primario:hover { background: var(--color-primary-hover); }
+.boton-oscuro { background: var(--color-foreground); color: var(--color-background); }
+.boton-oscuro:hover { background: var(--color-secondary); color: var(--color-secondary-foreground); }
+.boton-acento { background: var(--color-accent); color: var(--color-accent-foreground); font-weight: 700; }
+.boton-acento:hover { background: var(--color-complementary); }
 .boton-borde { border: 1.5px solid currentColor; }
+.boton-borde:hover { background: var(--color-accent); color: var(--color-accent-foreground); border-color: var(--color-border); }
 
 /* Enlace con flecha: «Leer la revista →» */
 .enlace-flecha {
   font-family: var(--font-display);
   font-weight: 600;
+  color: var(--color-secondary);
   text-decoration: none;
   text-underline-offset: 4px;
   text-decoration-thickness: 1.5px;
 }
-.enlace-flecha:hover { text-decoration-line: underline; color: var(--color-bordo); }
+.enlace-flecha:hover { text-decoration-line: underline; }
 
 /* Solo para lectores de pantalla */
 .solo-lector {
@@ -127,8 +159,8 @@
   left: 0.5rem;
   z-index: 1100;
   padding: 0.75rem 1rem;
-  background: var(--color-tinta);
-  color: var(--color-papel);
+  background: var(--color-foreground);
+  color: var(--color-background);
   font-family: var(--font-display);
   font-weight: 600;
   transform: translateY(-200%);
@@ -139,209 +171,349 @@
   .boton, .boton:hover { transition: none; transform: none; }
 }
 
-  .fc-toolbar-title {
-    text-transform: capitalize;
-  }
-  .fc-event-title {
-    white-space: normal;
-    word-wrap: break-word;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  
-  .fc-dayGridMonth-button, 
-  .fc-dayGridWeek-button, 
-  .fc-dayGridDay-button,
-  .fc-prev-button,
-  .fc-next-button {
-    color: #fff !important;
-    background-color: #3fc0be !important;
-    border-color: #3fc0be !important;
-  }
-  
-  .fc-prev-button:hover,
-  .fc-next-button:hover,
-  .fc-dayGridMonth-button:hover,
-  .fc-dayGridWeek-button:hover,
-  .fc-dayGridDay-button:hover {
-    background-color: #276d62 !important;
-    color: #fff !important;
-    border-color: #276d62 !important;
-  }
+/* ---------- Calendario (FullCalendar) ---------- */
+.fc-toolbar-title {
+  text-transform: capitalize;
+}
+.fc-event-title {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fc-dayGridMonth-button,
+.fc-dayGridWeek-button,
+.fc-dayGridDay-button,
+.fc-prev-button,
+.fc-next-button {
+  color: var(--color-secondary-foreground) !important;
+  background-color: var(--color-secondary) !important;
+  border-color: var(--color-secondary) !important;
+}
+.fc-prev-button:hover,
+.fc-next-button:hover,
+.fc-dayGridMonth-button:hover,
+.fc-dayGridWeek-button:hover,
+.fc-dayGridDay-button:hover {
+  background-color: var(--color-foreground) !important;
+  color: var(--color-background) !important;
+  border-color: var(--color-foreground) !important;
+}
+.fc-today-button {
+  background-color: var(--color-accent) !important;
+  color: var(--color-accent-foreground) !important;
+  border: none !important;
+}
+.fc-today-button:hover {
+  background-color: var(--color-complementary) !important;
+  color: var(--color-accent-foreground) !important;
+}
+.fc-event {
+  padding: 10px 15px !important;
+}
+.fc {
+  font-size: 16px;
+}
 
-  .fc-today-button {
-    background-color: #facc15 !important;
-    color: white !important;
-    border: none !important;
-  }
- /*fc-header-toolbar {
-    background-color: #facc15;
-  }*/
-  .fc-today-button:hover {
-    background-color: #FF9800 !important;
-    color: #ffffff !important;
-  }
-  .fc-event {
-    padding: 10px 15px !important;
-  }
-  .fc {
-    font-size: 16px;
-  }
-
+/* ---------- Botón de los formularios del panel de administración ---------- */
 .btn-77 {
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.375rem;
-    width: 100%;
-    font-size: 1rem;
-    border:none;
-    position:relative;
-    height: 40px;
-    cursor:pointer;
-    transition:800ms ease all;
-    outline:none;
-    display: flex;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.375rem;
+  width: 100%;
+  font-size: 1rem;
+  border: none;
+  position: relative;
+  height: 40px;
+  cursor: pointer;
+  transition: 800ms ease all;
+  outline: none;
+  display: flex;
   justify-content: center;
   align-items: center;
-  }
-  .btn-77:before,.btn-77:after{
-    content:'';
-    position:absolute;
-    top:0;
-    right:0;
-    height:2px;
-    width:0;
-    background: #1AAB8A;
-    transition:400ms ease all;
-  }
-  .btn-77:after{
-    right:inherit;
-    top:inherit;
-    left:0;
-    bottom:0;
-  }
-  .btn-77:hover:before,.btn-77:hover:after{
-    width:100%;
-    transition:800ms ease all;
-  }
-
-.btn-25,
-.btn-25 *,
-.btn-25 :after,
-.btn-25 :before,
-.btn-25:after,
-.btn-25:before {
-  border: 0 solid;
-  box-sizing: border-box;
 }
-.btn-25 {
-  -webkit-tap-highlight-color: transparent;
-  appearance: button;
-  background-image: none;
-  color: #fff;
-  cursor: pointer;
-  font-family: 'Poppins';
-  font-size: 100%;
-  font-weight: 500;
-  line-height: 1.5;
-  margin: 0;
-  mask-image: -webkit-radial-gradient(#000, #fff);
-  padding: 0;
-  text-transform: uppercase;
-}
-.btn-25:disabled {
-  cursor: default;
-}
-.btn-25:-moz-focusring {
-  outline: auto;
-}
-.btn-25 svg {
-  display: block;
-}
-.btn-25 [hidden] {
-  display: none;
-}
-.btn-25 {
-  --background: #0ad3c2;
-  background: none;
-  overflow: hidden;
-  padding: 0.8rem 3rem;
-  position: relative;
-}
-.btn-25 span {
-  display: block;
-  position: relative;
-  transition: transform 0.2s ease;
-}
-.btn-25:after,
-.btn-25:before {
-  --tilt: 20px;
-  background: #fff;
-  -webkit-clip-path: polygon(0 50%, 0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
-  clip-path: polygon(0 50%, 0 0, 100% 0, 100% 50%, 100% 100%, 0 100%);
-  content: "";
-  display: block;
-  height: 100%;
-  left: 0;
+.btn-77:before,
+.btn-77:after {
+  content: '';
   position: absolute;
   top: 0;
-  transition: -webkit-clip-path 0.2s ease;
-  transition: clip-path 0.2s ease;
-  transition: clip-path 0.2s ease, -webkit-clip-path 0.2s ease;
+  right: 0;
+  height: 2px;
+  width: 0;
+  background: var(--color-primary);
+  transition: 400ms ease all;
+}
+.btn-77:after {
+  right: inherit;
+  top: inherit;
+  left: 0;
+  bottom: 0;
+}
+.btn-77:hover:before,
+.btn-77:hover:after {
   width: 100%;
-  z-index: -1;
-}
-.btn-25:after {
-  --thickness: 5px;
-  background: var(--background);
-  height: calc(100% - var(--thickness) * 2);
-  left: var(--thickness);
-  top: var(--thickness);
-  width: calc(100% - var(--thickness) * 2);
-}
-.btn-25:hover:after,
-.btn-25:hover:before {
-  -webkit-clip-path: polygon(
-    0 50%,
-    var(--tilt) 0,
-    calc(100% - var(--tilt)) 0,
-    100% 50%,
-    calc(100% - var(--tilt)) 100%,
-    var(--tilt) 100%
-  );
-  clip-path: polygon(
-    0 50%,
-    var(--tilt) 0,
-    calc(100% - var(--tilt)) 0,
-    100% 50%,
-    calc(100% - var(--tilt)) 100%,
-    var(--tilt) 100%
-  );
+  transition: 800ms ease all;
 }
 
-.bg-pastelIndigo {
-  background-color: #ab47bc; /* color pastel indigo */
+/* ---------- Colores de los eventos del calendario ----------
+   No forman parte de la paleta: son los colores que se eligen al crear un evento y se
+   guardan en la base de datos (eventos-admin.component.ts los relaciona con estos hex).
+   Cambiarlos aquí descolocaría los eventos ya guardados. */
+.bg-pastelIndigo { background-color: #ab47bc; }
+.bg-pastelBlue { background-color: #26c6da; }
+.bg-pastelGreen { background-color: #26a69a; }
+.bg-pastelYellow { background-color: #ffca28; }
+.bg-pastelOrange { background-color: #ff7043; }
+.bg-pastelRed { background-color: #ef5350; }
+.bg-pastelVioleta { background-color: #7d54c4; }
+
+/* ---------- Maquetación compartida por las páginas ---------- */
+
+/* Contenedor de 1320 px con los márgenes laterales de la web */
+.contenedor {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .contenedor { padding-inline: 2.5rem; }
 }
 
-.bg-pastelBlue {
-  background-color: #26c6da; /* color pastel blue */
+/* Título de página (h1) y de sección (h2) */
+.titulo-pagina {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+.titulo-seccion {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
 }
 
-.bg-pastelGreen {
-  background-color: #26a69a; /* color pastel green */
+/* Categoría: antetítulo azul con un cuadradito de color delante */
+.categoria {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-secondary);
+}
+.categoria::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--marca, var(--color-primary));
+  flex-shrink: 0;
 }
 
-.bg-pastelYellow {
-  background-color: #ffca28; /* color pastel yellow */
+/* Botón de filtro (categorías, vistas): borde negro; activo, relleno negro */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.chip:hover { background: var(--color-accent); }
+.chip[aria-pressed='true'], .chip[aria-current='page'], .chip.activo {
+  background: var(--color-foreground);
+  color: var(--color-background);
 }
 
-.bg-pastelOrange {
-  background-color: #ff7043; /* color pastel orange */
+/* Campos de formulario */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.campo input, .campo select, .campo textarea {
+  font: 400 1.0625rem var(--font-display);
+  padding: 0.8rem 0.875rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+.campo input:focus-visible, .campo select:focus-visible, .campo textarea:focus-visible {
+  outline: 3px solid var(--color-secondary);
+  outline-offset: 0;
+}
+.campo .error {
+  font-weight: 500;
+  font-size: 0.875rem;
+  color: var(--color-primary);
 }
 
-.bg-pastelRed {
-  background-color: #ef5350; /* color pastel red */
+/* Texto largo de las notas (contenido HTML que llega del editor del panel) */
+.texto-nota {
+  font-family: var(--font-lectura);
+  font-size: 1.25rem;
+  line-height: 1.65;
+}
+@media (min-width: 1024px) {
+  .texto-nota { font-size: 1.3125rem; }
+}
+.texto-nota p { margin: 0 0 1.6rem; }
+.texto-nota h2, .texto-nota h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 2.5rem 0 1rem;
+}
+.texto-nota h2 { font-size: 2rem; }
+.texto-nota h3 { font-size: 1.5rem; }
+.texto-nota a { color: var(--color-secondary); text-underline-offset: 4px; }
+.texto-nota img { max-width: 100%; height: auto; margin: 2rem 0; }
+.texto-nota ul, .texto-nota ol { margin: 0 0 1.6rem; padding-left: 1.5rem; }
+.texto-nota ul { list-style: square; }
+.texto-nota ol { list-style: decimal; }
+.texto-nota blockquote {
+  margin: 2.5rem 0;
+  padding: 1.75rem 2rem;
+  background: var(--color-accent);
+  border: 1.5px solid var(--color-border);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+/* Capitular roja en el primer párrafo */
+.texto-nota > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 5.5rem;
+  line-height: 0.8;
+  padding: 0.4rem 0.75rem 0 0;
+  color: var(--color-primary);
 }
 
-.bg-pastelVioleta {
-  background-color: #7d54c4; /* color pastel violet */
+/* Franja de compartimentos de color, al modo de Torres García (decorativa) */
+.franja-color {
+  display: flex;
+  height: 28px;
 }
+.franja-color > span { border-left: 1.5px solid var(--color-negro); }
+.franja-color > span:first-child { border-left: 0; }
+
+/* ---------- Modales de acceso (entrar, crear cuenta) ---------- */
+.acceso-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(23 23 23 / 0.6);
+}
+.acceso {
+  position: relative;
+  width: 100%;
+  max-width: 880px;
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  color: var(--color-foreground);
+}
+@media (min-width: 768px) {
+  .acceso { grid-template-columns: 320px 1fr; }
+}
+.acceso-identidad {
+  display: none;
+  background: var(--color-accent);
+  border-right: 1.5px solid var(--color-border);
+  padding: 2.25rem;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+}
+@media (min-width: 768px) {
+  .acceso-identidad { display: flex; }
+}
+.acceso-reticula {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 84px 64px;
+  border: 1.5px solid var(--color-border);
+}
+.acceso-reticula > span { border-color: var(--color-border); border-style: solid; border-width: 0; }
+.acceso-formulario {
+  padding: 2rem 1.5rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .acceso-formulario { padding: 2.25rem 2.5rem 2.5rem; }
+}
+.acceso-cerrar {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-foreground);
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.acceso-cerrar:hover { background: var(--color-accent); }
+.boton:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.foto-perfil {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  border: 1.5px dashed var(--color-border);
+  background: var(--color-muted);
+  font: 600 0.9375rem var(--font-display);
+  cursor: pointer;
+}
+.foto-perfil:hover { background: var(--color-accent); }
+.foto-perfil:focus-within { outline: 3px solid var(--color-secondary); outline-offset: 2px; }
+
+/* Campo de texto suelto (cuando no va dentro de .campo) */
+.entrada {
+  width: 100%;
+  font: 400 1.0625rem var(--font-display);
+  padding: 0.8rem 0.875rem;
+  border: 1.5px solid var(--color-border);
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: var(--color-foreground);
+}
+.entrada:focus-visible { outline: 3px solid var(--color-secondary); outline-offset: 0; }

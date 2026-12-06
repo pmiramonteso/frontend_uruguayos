@@ -1,45 +1,92 @@
-<section class="relative bg-gradient-to-r from-teal-500 to-blue-400 text-white p-10 rounded-lg shadow-2xl">
-  <!-- Contenedor principal con flex -->
-  <div class="flex flex-col md:flex-row items-center lg:space-x-8 justify-center">
-    <!-- Contenido de texto -->
-    <div class="relative z-10 md:w-2/3 lg:w-1/2 text-center">
-      <h2 class="text-4xl font-extrabold leading-tight mb-4">
-        Noticias y curiosidades de Uruguay y España.
-      </h2>
-      <p class="text-lg mb-6">Investigamos sobre la relación que hay entre los países y sus culturas. Estamos al día de que pasa con nuestra comunidad.</p>
-
-      <!-- Botón para ver más eventos
-      <a href="#eventos" class="inline-block bg-yellow-400 text-white font-semibold text-lg py-2 px-6 rounded-full shadow-md hover:bg-yellow-500 transition duration-300 ease-in-out transform hover:scale-105">
-        Regístrate
-      </a> -->
+<!-- Cabecera de la sección, en compartimentos -->
+<section class="border-b-[1.5px] border-border">
+  <div class="contenedor grid grid-cols-1 lg:grid-cols-[7fr_2fr_4fr]">
+    <div class="py-10 lg:py-14 lg:pr-10 lg:border-r-[1.5px] border-border flex flex-col gap-4">
+      <p class="antetitulo text-secondary m-0">Noticias y curiosidades</p>
+      <h1 class="titulo-pagina">La revista</h1>
+    </div>
+    <div aria-hidden="true" class="hidden lg:flex bg-accent border-r-[1.5px] border-border items-center justify-center">
+      <app-icono nombre="mate" [tamano]="110" [trazo]="1.25" />
+    </div>
+    <div class="pb-10 lg:py-14 lg:pl-10 flex items-end">
+      <p class="m-0 font-lectura text-xl lg:text-[1.375rem] leading-snug">Investigamos la relación entre Uruguay y España y sus culturas, y estamos al día de lo que pasa en nuestra comunidad.</p>
     </div>
   </div>
 </section>
 
-<div class="flex justify-center items-center">
-  <div class="grid sm:grid-cols-1 md:grid-cols-1 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-4 gap-8 lg:gap-6 xl:gap-4 my-20 w-full max-w-screen-xl px-4 justify-center">
-    <!-- Iteración de los blogs -->
-    @for (blog of blogs; track blog.id_blog) {
-      <div class="flex flex-col bg-white shadow-lg rounded-lg overflow-hidden w-full">
-        <img 
-          [src]="blog.photo || 'assets/img/default-blog.webp'" 
-          alt="Imagen de {{ blog.titulo }}" 
-          class="w-full h-48 object-contain"
-        />
-        <div class="p-6 flex flex-col justify-between h-full">
-          <h3 class="text-2xl font-semibold text-gray-800 mb-2 truncate">{{ blog.titulo }}</h3>
-          <p class="text-teal-500 text-sm mb-4">{{ blog.categoria || 'Sin categoría' }}</p>
-          <p class="text-gray-600 mb-4 grow truncate" [innerHTML]="blog.contenido"></p>
-          <a [routerLink]="['/blog', blog.id_blog]" class="hover:text-yellow-600 text-yellow-400 font-semibold py-2 px-4 rounded-lg transition duration-300 ml-auto">
-            LEER MÁS
-          </a>
-        </div>
-      </div>
-    }
-  </div>
-</div>
+<!-- Filtros por categoría -->
+@if (categorias().length > 1) {
+  <nav aria-label="Categorías" class="border-b-[1.5px] border-border">
+    <div class="contenedor py-4 flex flex-wrap gap-2.5">
+      <button type="button" class="chip" [attr.aria-pressed]="categoriaActiva() === null" (click)="categoriaActiva.set(null)">Todas</button>
+      @for (c of categorias(); track c) {
+        <button type="button" class="chip" [attr.aria-pressed]="categoriaActiva() === c" (click)="categoriaActiva.set(c)">{{ c }}</button>
+      }
+    </div>
+  </nav>
+}
 
+@if (cargando()) {
+  <p class="contenedor py-16 m-0 font-lectura text-xl text-muted-foreground">Cargando las notas…</p>
+} @else if (!filtradas().length) {
+  <p class="contenedor py-16 m-0 font-lectura text-xl text-muted-foreground">Todavía no hay notas publicadas.</p>
+} @else {
+  @let principal = filtradas()[0];
+  <!-- Nota principal -->
+  <section class="border-b-[1.5px] border-border">
+    <div class="contenedor !px-0 lg:!px-10 grid grid-cols-1 lg:grid-cols-[7fr_5fr]">
+      <a [routerLink]="['/blog', principal.id_blog]" class="foto block overflow-hidden lg:border-r-[1.5px] border-border" tabindex="-1" aria-hidden="true">
+        <img [src]="principal.imagen" alt="" width="800" height="560" decoding="async"
+             class="block w-full h-full aspect-[4/3] lg:aspect-auto lg:min-h-[520px] object-cover bg-muted">
+      </a>
+      <article class="bg-muted px-5 py-10 lg:p-12 flex flex-col gap-5 justify-center">
+        <span class="categoria" [style.--marca]="marca(principal.categoria)">{{ principal.categoria || 'General' }}</span>
+        <h2 class="m-0 font-display font-extrabold text-[2.5rem] lg:text-6xl leading-[0.95] tracking-[-0.035em]">
+          <a [routerLink]="['/blog', principal.id_blog]" class="no-underline hover:underline">{{ principal.titulo }}</a>
+        </h2>
+        @if (principal.resumen) {
+          <p class="m-0 font-lectura text-xl lg:text-[1.3125rem] leading-relaxed">{{ principal.resumen }}</p>
+        }
+        <p class="m-0 font-display text-[0.9375rem] text-muted-foreground">
+          {{ principal.autor || 'Uruguayos en España' }}@if (principal.createdAt) { · {{ principal.createdAt | date: "d 'de' MMMM 'de' y" }}} · {{ minutos(principal) }} min de lectura
+        </p>
+        <a [routerLink]="['/blog', principal.id_blog]" class="boton boton-primario self-start">Leer la nota</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- Resto de notas, en compartimentos -->
+  <section class="border-b-[1.5px] border-border">
+    <div class="contenedor grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 rejilla-notas">
+      @for (nota of filtradas().slice(1); track nota.id_blog) {
+        <article class="celda flex flex-col gap-3.5">
+          <a [routerLink]="['/blog', nota.id_blog]" class="foto block overflow-hidden" tabindex="-1" aria-hidden="true">
+            <img [src]="nota.imagen" alt="" loading="lazy" decoding="async" width="400" height="300"
+                 class="nota-mini block w-full aspect-[4/3] object-cover bg-muted">
+          </a>
+          <span class="categoria" [style.--marca]="marca(nota.categoria)">{{ nota.categoria || 'General' }}</span>
+          <h3 class="m-0 font-display font-bold text-[1.875rem] leading-[1.02] tracking-[-0.02em]">
+            <a [routerLink]="['/blog', nota.id_blog]" class="no-underline hover:underline">{{ nota.titulo }}</a>
+          </h3>
+          @if (nota.resumen) {
+            <p class="m-0 font-lectura text-lg leading-normal text-muted-foreground line-clamp-3">{{ nota.resumen }}</p>
+          }
+          @if (nota.createdAt) {
+            <p class="m-0 font-display text-sm text-muted-foreground">{{ nota.createdAt | date: "d 'de' MMMM 'de' y" }}</p>
+          }
+        </article>
+      }
+      <!-- Invitación a contar historias -->
+      <aside class="celda celda-amarilla">
+        <app-icono nombre="nota" [tamano]="56" />
+        <div class="flex flex-col gap-3">
+          <h2 class="m-0 font-display font-extrabold text-[2.25rem] leading-[0.98] tracking-[-0.03em]">¿Tienes una historia de uruguayos en España?</h2>
+          <p class="m-0 font-lectura text-lg leading-normal">Una receta, un viaje, un artista, tu llegada. Cuéntanosla y la publicamos.</p>
+        </div>
+        <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="boton boton-oscuro self-start">Escríbenos por Instagram</a>
+      </aside>
+    </div>
+  </section>
+}
 
 <app-footer></app-footer>
-
-  

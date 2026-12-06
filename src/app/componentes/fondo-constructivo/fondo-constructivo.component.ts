@@ -11,7 +11,7 @@ type Simbolo =
   // Palabras
   | 'texto';
 
-type Color = 'sol' | 'bordo' | 'tinta';
+type Color = 'amarillo' | 'rojo' | 'azul' | 'naranja' | 'negro';
 
 interface Celda {
   ancho: number;
@@ -129,22 +129,22 @@ export class FondoConstructivoComponent {
   // Retícula de 1200 × 600 en cuatro filas de compartimentos de distinto ancho
   private readonly filas: Fila[] = [
     { alto: 140, celdas: [
-      { ancho: 170, simbolo: 'sol' }, { ancho: 160, simbolo: 'pez' }, { ancho: 230, simbolo: 'barco', bloque: 'sol' },
-      { ancho: 140, simbolo: 'estrella' }, { ancho: 200, simbolo: 'texto', texto: 'URUGUAY' }, { ancho: 160, simbolo: 'reloj' },
+      { ancho: 170, simbolo: 'sol' }, { ancho: 160, simbolo: 'pez' }, { ancho: 230, simbolo: 'barco', bloque: 'amarillo' },
+      { ancho: 140, simbolo: 'estrella' }, { ancho: 200, simbolo: 'texto', texto: 'URUGUAY' }, { ancho: 160, simbolo: 'reloj', bloque: 'azul' },
       { ancho: 140, simbolo: 'luna' },
     ] },
     { alto: 120, celdas: [
-      { ancho: 120, simbolo: 'llave' }, { ancho: 210, simbolo: 'texto', texto: 'SUR' }, { ancho: 120, bloque: 'tinta' },
+      { ancho: 120, simbolo: 'llave' }, { ancho: 210, simbolo: 'texto', texto: 'SUR' }, { ancho: 120, bloque: 'azul' },
       { ancho: 250, simbolo: 'bandera' }, { ancho: 120, simbolo: 'triangulo' }, { ancho: 240, simbolo: 'texto', texto: '1930' },
-      { ancho: 140, simbolo: 'copa' },
+      { ancho: 140, simbolo: 'copa', bloque: 'rojo' },
     ] },
     { alto: 170, celdas: [
-      { ancho: 210, simbolo: 'hombre', bloque: 'bordo' }, { ancho: 120, simbolo: 'escalera' }, { ancho: 230, simbolo: 'mate' },
-      { ancho: 140, simbolo: 'pelota' }, { ancho: 200, simbolo: 'tambor' }, { ancho: 300, simbolo: 'sol', bloque: 'sol' },
+      { ancho: 210, simbolo: 'hombre', bloque: 'rojo' }, { ancho: 120, simbolo: 'escalera' }, { ancho: 230, simbolo: 'mate' },
+      { ancho: 140, simbolo: 'pelota' }, { ancho: 200, simbolo: 'tambor' }, { ancho: 300, simbolo: 'sol', bloque: 'amarillo' },
     ] },
     { alto: 170, celdas: [
       { ancho: 120, simbolo: 'ancla' }, { ancho: 180, simbolo: 'casa' }, { ancho: 150, simbolo: 'termo' },
-      { ancho: 190, simbolo: 'texto', texto: 'UY' }, { ancho: 180, simbolo: 'pez', bloque: 'tinta' }, { ancho: 160, simbolo: 'estrella' },
+      { ancho: 190, simbolo: 'texto', texto: 'UY' }, { ancho: 180, simbolo: 'pez', bloque: 'naranja' }, { ancho: 160, simbolo: 'estrella' },
       { ancho: 220, simbolo: 'barco' },
     ] },
   ];

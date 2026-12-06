@@ -4,9 +4,12 @@ import { AuthService } from '../../../service/auth.service';
 import { Router } from '@angular/router';
 import { NotificacionesService } from '../../../service/notificaciones.service';
 import { ModalService } from '../../../service/modal.service';
+import { IdentidadAccesoComponent } from '../identidad-acceso.component';
+import { IconoComponent } from '../../icono/icono.component';
+
 @Component({
     selector: 'app-registro',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, IdentidadAccesoComponent, IconoComponent],
     templateUrl: './registro.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './registro.component.scss'
