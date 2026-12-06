@@ -11,26 +11,12 @@ import { FooterComponent } from '../footer/footer.component';
 import { IconoComponent } from '../icono/icono.component';
 import { environment } from '../../environments/environment';
 import { hoyISO } from '../home/home.datos';
+import { colorEvento } from './colores-evento';
 
 export interface EventoAgenda extends Evento {
   indice: number;
   imagen: string;
 }
-
-/**
- * Los colores que se eligen al crear un evento se guardan con su nombre (pastelBlue...).
- * Aquí solo se traducen a la paleta de la web para pintarlos; en la base de datos no cambia nada.
- */
-const COLORES_EVENTO: Record<string, { fondo: string; texto: string }> = {
-  pastelYellow: { fondo: 'var(--color-amarillo)', texto: 'var(--color-negro)' },
-  pastelOrange: { fondo: 'var(--color-naranja)', texto: 'var(--color-negro)' },
-  pastelRed: { fondo: 'var(--color-rojo)', texto: 'var(--color-blanco)' },
-  pastelBlue: { fondo: 'var(--color-azul)', texto: 'var(--color-blanco)' },
-  pastelIndigo: { fondo: 'var(--color-azul)', texto: 'var(--color-blanco)' },
-  pastelGreen: { fondo: 'var(--color-negro)', texto: 'var(--color-blanco)' },
-  pastelVioleta: { fondo: 'var(--color-negro)', texto: 'var(--color-blanco)' },
-};
-const COLOR_POR_DEFECTO = { fondo: 'var(--color-azul)', texto: 'var(--color-blanco)' };
 
 @Component({
   selector: 'app-calendario',
@@ -76,7 +62,7 @@ export class CalendarioComponent {
     fixedWeekCount: false,
     height: 'auto',
     events: this.eventos().map(e => {
-      const color = COLORES_EVENTO[e.color ?? ''] ?? COLOR_POR_DEFECTO;
+      const color = colorEvento(e.color);
       return {
         id: String(e.indice),
         title: e.titulo,

@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { PanelAdminComponent } from './panel-admin.component';
@@ -8,7 +9,8 @@ describe('PanelAdminComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PanelAdminComponent]
+      imports: [PanelAdminComponent],
+      providers: [provideRouter([])]
     })
     .compileComponents();
 

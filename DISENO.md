@@ -62,6 +62,13 @@ Las dos se sirven desde `src/fonts` (OFL, licencias en `src/assets/fonts`).
   `--opacidad-reticula` y `--opacidad-bloque`. Respeta `prefers-reduced-motion` y se pausa
   fuera de pantalla.
 
+## Panel de administración
+
+Todas las pantallas del panel van dentro de `<app-marco-admin titulo="…">` (barra lateral, cabecera
+y botones de acción con el atributo `acciones`). Piezas en `src/styles.scss`: `.lista-admin` /
+`.fila-admin` (listas), `.formulario-admin` (altas y ediciones), `.etiqueta`, `.boton-pequeno`,
+`.boton-peligro`.
+
 ## Imágenes
 
 Los originales de `src/assets/img` no se tocan. Las variantes AVIF/WebP para `srcset` se

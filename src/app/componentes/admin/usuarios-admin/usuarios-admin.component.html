@@ -1,50 +1,42 @@
-<div class="max-w-5xl mx-auto px-4 py-8 text-gray-700">
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-teal-500">Usuarios</h1>
-    <a href="/admin" class="text-sm text-teal-600 hover:underline">Volver al panel</a>
-  </div>
-
+<app-marco-admin titulo="Usuarios" descripcion="Las personas registradas y quién puede administrar la web.">
   @if (cargando) {
-    <p>Cargando usuarios...</p>
+    <p class="font-lectura text-lg text-muted-foreground">Cargando usuarios…</p>
   } @else if (usuarios.length === 0) {
-    <p>No hay usuarios registrados.</p>
+    <p class="font-lectura text-lg text-muted-foreground">No hay usuarios registrados.</p>
   } @else {
-    <p class="text-sm text-gray-500 mb-4">{{ usuarios.length }} usuarios registrados</p>
-    <div class="overflow-x-auto bg-white rounded-lg shadow">
-      <table class="min-w-full text-sm text-left">
-        <thead class="bg-teal-500 text-white">
+    <h2 class="antetitulo text-muted-foreground m-0 mb-3">{{ usuarios.length }} personas registradas</h2>
+    <div class="overflow-x-auto border-[1.5px] border-border">
+      <table class="tabla-usuarios">
+        <thead>
           <tr>
-            <th class="px-4 py-3">Nombre</th>
-            <th class="px-4 py-3">Email</th>
-            <th class="px-4 py-3">Alta</th>
-            <th class="px-4 py-3">Rol</th>
-            <th class="px-4 py-3 text-right">Acciones</th>
+            <th scope="col">Nombre</th>
+            <th scope="col">Email</th>
+            <th scope="col">Alta</th>
+            <th scope="col">Rol</th>
+            <th scope="col" class="text-right">Acciones</th>
           </tr>
         </thead>
         <tbody>
           @for (user of usuarios; track user.id_user) {
-            <tr class="border-t border-gray-200">
-              <td class="px-4 py-3 font-medium text-gray-900">{{ user.nombre }} {{ user.apellidos }}</td>
-              <td class="px-4 py-3">{{ user.email }}</td>
-              <td class="px-4 py-3 whitespace-nowrap">{{ user.created_at | date:'dd/MM/yyyy' }}</td>
-              <td class="px-4 py-3">
-                <span class="px-2 py-1 rounded-full text-xs font-semibold"
-                  [class]="esAdmin(user) ? 'bg-yellow-100 text-yellow-800' : 'bg-gray-100 text-gray-700'">
+            <tr>
+              <th scope="row">{{ user.nombre }} {{ user.apellidos }}</th>
+              <td class="break-all">{{ user.email }}</td>
+              <td class="whitespace-nowrap">{{ user.created_at | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                <span class="etiqueta" [class.etiqueta-amarilla]="esAdmin(user)" [class.etiqueta-gris]="!esAdmin(user)">
                   {{ esAdmin(user) ? 'Admin' : 'Usuario' }}
                 </span>
               </td>
-              <td class="px-4 py-3 text-right whitespace-nowrap">
+              <td class="text-right whitespace-nowrap">
                 @if (user.id_user === idPropio) {
-                  <span class="text-xs text-gray-400">Tu cuenta</span>
+                  <span class="text-sm text-muted-foreground">Tu cuenta</span>
                 } @else {
-                  <button (click)="cambiarRol(user)"
-                    class="py-1 px-3 mr-2 rounded-md border border-teal-500 text-teal-600 hover:bg-teal-50 transition">
-                    {{ esAdmin(user) ? 'Quitar admin' : 'Hacer admin' }}
-                  </button>
-                  <button (click)="eliminar(user)"
-                    class="py-1 px-3 rounded-md bg-red-500 text-white hover:bg-red-600 transition">
-                    Eliminar
-                  </button>
+                  <span class="inline-flex gap-2">
+                    <button type="button" (click)="cambiarRol(user)" class="boton boton-borde boton-pequeno">
+                      {{ esAdmin(user) ? 'Quitar admin' : 'Hacer admin' }}
+                    </button>
+                    <button type="button" (click)="eliminar(user)" class="boton boton-peligro boton-pequeno">Eliminar</button>
+                  </span>
                 }
               </td>
             </tr>
@@ -53,4 +45,4 @@
       </table>
     </div>
   }
-</div>
+</app-marco-admin>

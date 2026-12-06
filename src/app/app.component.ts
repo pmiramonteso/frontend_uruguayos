@@ -16,13 +16,14 @@ export class AppComponent {
   showNavbar = true;
   title = 'proj_uruguayos';
   // Páginas con su propia cabecera (o pantalla completa), sin la navegación general
-  private noNavbarRoutes: string[] = ['/login', '/registro', '/admin'];
+  // El panel de administración (/admin, /admin-eventos...) tiene su propio marco.
+  private noNavbarRoutes: string[] = ['/login', '/registro'];
 
   constructor() {
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         const currentUrl = event.urlAfterRedirects.split('?')[0];
-        this.showNavbar = !this.noNavbarRoutes.includes(currentUrl);
+        this.showNavbar = !this.noNavbarRoutes.includes(currentUrl) && !currentUrl.startsWith('/admin');
       }
     });
   }

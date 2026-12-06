@@ -1,14 +1,21 @@
-import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy, inject } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { EventosService } from '../../../service/eventos.service';
 import { Evento } from '../../../interface/evento';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { NotificacionesService } from '../../../service/notificaciones.service';
+import { MarcoAdminComponent } from '../marco-admin/marco-admin.component';
+import { IconoComponent } from '../../icono/icono.component';
+import { OPCIONES_COLOR_EVENTO, colorEvento } from '../../calendario/colores-evento';
+import { hoyISO } from '../../home/home.datos';
+import { environment } from '../../../environments/environment';
 
 type ColorKey = 'pastelVioleta' | 'pastelIndigo' | 'pastelBlue' | 'pastelGreen' | 'pastelYellow' | 'pastelOrange' | 'pastelRed';
 
 @Component({
     selector: 'app-eventos-admin',
-    imports: [ReactiveFormsModule],
+    imports: [ReactiveFormsModule, DatePipe, MarcoAdminComponent, IconoComponent],
     templateUrl: './eventos-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './eventos-admin.component.scss'
@@ -22,16 +29,10 @@ export class EventosAdminComponent implements OnInit {
   agregando = false;
   evento: Partial<Evento> = {};
   selectedColor: ColorKey = 'pastelBlue';
-  // Clases completas para que Tailwind las genere
-  colores: { nombre: ColorKey, clase: string }[] = [
-    { nombre: 'pastelVioleta', clase: 'bg-pastelVioleta' },
-    { nombre: 'pastelIndigo', clase: 'bg-pastelIndigo' },
-    { nombre: 'pastelBlue', clase: 'bg-pastelBlue' },
-    { nombre: 'pastelGreen', clase: 'bg-pastelGreen' },
-    { nombre: 'pastelYellow', clase: 'bg-pastelYellow' },
-    { nombre: 'pastelOrange', clase: 'bg-pastelOrange' },
-    { nombre: 'pastelRed', clase: 'bg-pastelRed' },
-  ];
+  // Colores que se pueden elegir: uno por cada color de la paleta. Se guardan con su nombre de
+  // siempre (pastelRed...) para no tocar la base de datos; ver calendario/colores-evento.ts
+  colores = OPCIONES_COLOR_EVENTO.map(clave => ({ clave, ...colorEvento(clave) }));
+  private route = inject(ActivatedRoute);
   selectedFile: File | null = null;
 
   constructor(private fb: FormBuilder, private eventosService: EventosService, private notificationService: NotificacionesService, private cdr: ChangeDetectorRef) {}
@@ -52,6 +53,7 @@ export class EventosAdminComponent implements OnInit {
       this.togglePrecio(value);
     });
     this.obtenerEventos();
+    if (this.route.snapshot.queryParamMap.get('nuevo')) this.nuevoEvento();
   }
 
   togglePrecio(entrada: string): void {
@@ -67,18 +69,44 @@ export class EventosAdminComponent implements OnInit {
   
   obtenerEventos() {
     this.eventosService.getEventos().subscribe((eventos) => {
-      console.log('Eventos obtenidos:', eventos);
-      this.eventos = eventos;
+      // Primero los próximos (del más cercano al más lejano) y después los pasados (del más reciente)
+      const hoy = hoyISO();
+      const fin = (e: Evento) => (e.fecha_fin || e.fecha).slice(0, 10);
+      const proximos = eventos.filter(e => fin(e) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const pasados = eventos.filter(e => fin(e) < hoy).sort((a, b) => b.fecha.localeCompare(a.fecha));
+      this.eventos = [...proximos, ...pasados];
       this.cdr.detectChanges();
     }, error => {
       console.error('Error al obtener eventos', error);
     });
   }
 
+  esPasado(e: Evento): boolean {
+    return (e.fecha_fin || e.fecha).slice(0, 10) < hoyISO();
+  }
+
+  /** Mismo color con el que se pinta el evento en la agenda (los antiguos se traducen a la paleta). */
+  mismoColor(a: string | null | undefined, b: string): boolean {
+    return colorEvento(a).fondo === colorEvento(b).fondo;
+  }
+
+  fondoColor(c: string | null | undefined): string {
+    return colorEvento(c).fondo;
+  }
+
+  imagen(e: Evento): string | null {
+    return e.photo ? `${environment.endpoint}assets/img/${e.photo}` : null;
+  }
+
+  /** Fecha AAAA-MM-DD al mediodía, para que la zona horaria no cambie el día. */
+  fecha(valor: string | null | undefined): Date | null {
+    return valor ? new Date(valor.slice(0, 10) + 'T12:00:00') : null;
+  }
+
   limpiarFormulario(): void {
     this.editando = false;
     this.agregando = false;
-    this.eventoForm.reset({ color: 'pastelBlue' });
+    this.eventoForm.reset({ color: 'pastelBlue', entrada: '' });
     this.eventoEditando = null;
     this.selectedFile = null;
     this.mostrarFormularioEvento = false;
@@ -97,6 +125,7 @@ export class EventosAdminComponent implements OnInit {
   setColor(color: string): void {
     const colorHex = this.mapearColor(color || '#26c6da');
     this.eventoForm.get('color')?.setValue(colorHex);
+    this.eventoForm.get('color')?.markAsDirty();
   }
 
   private mapearColor(color: string): string {
@@ -205,6 +234,7 @@ export class EventosAdminComponent implements OnInit {
       ubicacion: evento.ubicacion || '',
     });
     this.mostrarFormularioEvento = true;
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   
   eliminarEvento(evento: Evento) {
@@ -216,7 +246,7 @@ export class EventosAdminComponent implements OnInit {
       });
     } else {
       this.notificationService.mostrarError('No se pudo eliminar el evento');
-      console.error("No se puede eliminar un evento sin ID");
+      console.error('No se puede eliminar un evento sin ID');
     }
   }
 }

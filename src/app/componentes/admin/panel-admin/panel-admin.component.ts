@@ -1,43 +1,61 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { RouterModule } from '@angular/router';
 import { AuthService } from '../../../service/auth.service';
-import { environment } from '../../../environments/environment';
+import { BlogService } from '../../../service/blog.service';
+import { EventosService } from '../../../service/eventos.service';
+import { NegociosService } from '../../../service/negocios.service';
+import { UsuariosService } from '../../../service/usuarios.service';
 import { IconoComponent } from '../../icono/icono.component';
+import { MarcoAdminComponent } from '../marco-admin/marco-admin.component';
+import { hoyISO } from '../../home/home.datos';
 
+/** Resumen del panel: cuánto hay publicado y accesos directos para crear contenido. */
 @Component({
   selector: 'app-panel-admin',
-  standalone: true,
-  imports: [IconoComponent],
+  imports: [RouterModule, IconoComponent, MarcoAdminComponent],
   templateUrl: './panel-admin.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrls: ['./panel-admin.component.scss']
 })
 export class PanelAdminComponent implements OnInit {
-  user: any;
-  userImage: string = "/assets/img/avatar-IG.webp";
+  private auth = inject(AuthService);
+  private blogService = inject(BlogService);
+  private eventosService = inject(EventosService);
+  private negociosService = inject(NegociosService);
+  private usuariosService = inject(UsuariosService);
 
-  constructor(private router: Router, private authService: AuthService) {}
+  readonly nombre = this.auth.obtenerUsuario()?.nombre ?? '';
 
-  ngOnInit() {
-    const userData = localStorage.getItem('user');
-    this.user = userData ? JSON.parse(userData) : null;
+  notas = signal<number | null>(null);
+  borradores = signal(0);
+  eventosProximos = signal<number | null>(null);
+  eventosTotal = signal(0);
+  negocios = signal<number | null>(null);
+  usuarios = signal<number | null>(null);
 
-    if (this.user?.photo) {
-      this.userImage = `${environment.endpoint}assets/img/${this.user.photo}`;
-    }
-  }
-
-  goHome() {
-    this.router.navigate(['/home']);
-  }
-
-  logout() {
-    // authService.logout() borra también la cookie de sesión; localStorage.clear() borraba
-    // además la elección de cookies del banner
-    this.authService.logout().subscribe({
-      complete: () => this.router.navigate(['home']),
-      error: () => this.router.navigate(['home'])
+  ngOnInit(): void {
+    this.blogService.cargarBlogs().subscribe({
+      next: b => {
+        this.notas.set(b.filter(n => n.status !== false).length);
+        this.borradores.set(b.filter(n => n.status === false).length);
+      },
+      error: () => this.notas.set(null),
+    });
+    this.eventosService.getEventos().subscribe({
+      next: e => {
+        const hoy = hoyISO();
+        this.eventosTotal.set(e.length);
+        this.eventosProximos.set(e.filter(x => (x.fecha_fin || x.fecha).slice(0, 10) >= hoy).length);
+      },
+      error: () => this.eventosProximos.set(null),
+    });
+    this.negociosService.obtenerNegocios().subscribe({
+      next: n => this.negocios.set(n.length),
+      error: () => this.negocios.set(null),
+    });
+    this.usuariosService.obtenerTodos().subscribe({
+      next: u => this.usuarios.set(u.length),
+      error: () => this.usuarios.set(null),
     });
   }
 }
-
