@@ -1,196 +1,92 @@
-<div class="space-y-6">
-  @if(!editando && !agregando){
-    <div class="flex justify-center mt-6">
-  <button
-    (click)="agregarNegocio()"
-    class="btn-77 max-w-xs px-4 py-2 text-white hover:text-teal-600 bg-teal-400 rounded-md hover:bg-white"
-    >
-    NUEVO NEGOCIO
-  </button>
-</div>
-}
-  
-  @if (mostrarFormulario) {
-  <form
-    [formGroup]="negocioForm"
-    (ngSubmit)="agregarNegocio()"
-    class="space-y-4 bg-yellow-100 border-2 border-yellow-300 p-4 rounded-lg shadow-lg max-w-2xl mx-auto"
-  >
-    <!-- Nombre -->
-    <div>
-      <label for="nombre" class="block text-sm font-medium mb-1">Nombre</label>
-      <input
-        id="nombre"
-        formControlName="nombre"
-        type="text"
-        placeholder="Nombre del negocio"
-        class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-      />
-    </div>
-
-    <!-- Descripción -->
-    <div>
-      <label for="descripcion" class="block text-sm font-medium mb-1"
-        >Descripción</label
-      >
-      <input
-        id="descripcion"
-        formControlName="descripcion"
-        type="text"
-        placeholder="Breve descripción"
-        class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-      />
-    </div>
-
-    <!-- Dirección -->
-    <div>
-      <label for="direccion" class="block text-sm font-medium mb-1"
-        >Dirección</label
-      >
-      <input
-        id="direccion"
-        formControlName="direccion"
-        type="text"
-        placeholder="Dirección del negocio"
-        class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-      />
-    </div>
-
-    <!-- Latitud -->
-    <div>
-      <label for="latitud" class="block text-sm font-medium mb-1"
-        >Latitud</label
-      >
-      <input
-        id="latitud"
-        formControlName="latitud"
-        type="text"
-        placeholder="Latitud"
-        class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-      />
-    </div>
-
-    <!-- Longitud -->
-    <div>
-      <label for="longitud" class="block text-sm font-medium mb-1"
-        >Longitud</label
-      >
-      <input
-        id="longitud"
-        formControlName="longitud"
-        type="text"
-        placeholder="Longitud"
-        class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-      />
-    </div>
-
-    <!-- Redes Sociales -->
-    <div>
-      <label for="tipoRedSocial" class="block text-sm font-medium mb-1"
-        >Redes Sociales</label
-      >
-      <div class="flex items-center gap-4">
-        <select
-          id="redSocial"
-          formControlName="tipoRedSocial"
-          class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-        >
-          <option value="" disabled selected>Selecciona una red social</option>
-          <option value="instagram">Instagram</option>
-          <option value="pagina_web">Página Web</option>
-          <option value="twitter">Twitter</option>
-          <option value="facebook">Facebook</option>
-          <option value="youtube">YouTube</option>
-        </select>
-
-        <input
-          id="urlRedSocial"
-          formControlName="urlRedSocial"
-          type="text"
-          class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-          placeholder="URL de la red social"
-        />
-      </div>
-    </div>
-
-    <div>
-      <label for="categoria" class="block text-sm font-medium mb-1"
-        >Categoría</label
-      >
-      <input
-        id="categoria"
-        formControlName="categoria"
-        type="text"
-        placeholder="Categoría del negocio"
-        class=" border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-      />
-    </div>
-
-    <button
-      type="submit"
-      class="bg-teal-400 text-white px-4 py-2 rounded-md hover:bg-teal-600 focus:ring-2 focus:ring-teal-500 w-full"
-    >
-      Guardar
+<app-marco-admin titulo="Negocios" descripcion="Los restaurantes, panaderías y tiendas uruguayas del mapa.">
+  @if (!editando()) {
+    <button acciones type="button" class="boton boton-primario" (click)="nuevo()">
+      <span aria-hidden="true" class="text-xl leading-none">+</span> Nuevo negocio
     </button>
-  </form>
   }
 
-  <div class="space-y-4 mt-8">
-    @if(!editando && !agregando){
-    <h2 class="text-2xl font-semibold text-center">Lista de Negocios</h2>
-    @if(negocios && negocios.length > 0) {
-    <div
-      class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
-    >
-      @for(negocio of negocios; track negocio.id_negocio) {
-      <div class="card">
-        <h3 class="font-semibold text-lg">{{ negocio.nombre }}</h3>
-        <p class="text-sm text-gray-400">{{ negocio.descripcion }}</p>
-        <p class="text-sm text-gray-400">{{ negocio.direccion }}</p>
-        <p class="text-sm text-gray-400">{{ negocio.categoria }}</p>
-
-        <div class="mt-2 flex items-center gap-4">
-          @if(negocio.tipoRedSocial === 'instagram') {
-          <app-icono nombre="instagram" [tamano]="24" class="text-pink-500" />
-          } @if(negocio.tipoRedSocial === 'twitter') {
-          <app-icono nombre="x" [tamano]="24" class="text-blue-400" />
-          } @if(negocio.tipoRedSocial === 'facebook') {
-          <app-icono nombre="facebook" [tamano]="24" class="text-blue-600" />
-          } @if(negocio.tipoRedSocial === 'youtube') {
-          <app-icono nombre="youtube" [tamano]="24" class="text-red-500" />
-          } @if(negocio.tipoRedSocial === 'pagina_web') {
-          <app-icono nombre="mundo" [tamano]="24" class="text-green-500" />
-          }
-
-          <a
-            [href]="negocio.urlRedSocial"
-            target="_blank"
-            class="text-blue-400 underline"
-          >
-            {{ negocio.urlRedSocial }}
-          </a>
-        </div>
-        <div class="mt-4 flex gap-4">
-          <button
-            (click)="editarNegocio(negocio)"
-            class="btn-77 text-white hover:text-teal-600 bg-teal-400 rounded-md hover:bg-white"
-          ><span>
-            EDITAR
-          </span>
-          </button>
-          <button
-            (click)="eliminarNegocio(negocio.id_negocio)"
-            class="btn-77 text-white hover:text-teal-600  bg-black hover:bg-white rounded-md"
-          ><span>
-            ELIMINAR
-          </span>
-          </button>
-        </div>
+  @if (editando(); as e) {
+    <form class="formulario-admin" [formGroup]="negocioForm" (ngSubmit)="guardar()" novalidate>
+      <header>
+        <h2 class="m-0 font-display font-bold text-xl">{{ e === 'nuevo' ? 'Nuevo negocio' : 'Editar: ' + e.nombre }}</h2>
+        <button type="button" class="boton boton-borde boton-pequeno" (click)="cancelar()">Cancelar</button>
+      </header>
+      <div class="campos">
+        <label class="campo" for="nombre">Nombre
+          <input id="nombre" type="text" formControlName="nombre">
+          @if (negocioForm.controls.nombre.invalid && negocioForm.controls.nombre.touched) { <span class="error">El nombre es obligatorio.</span> }
+        </label>
+        <label class="campo" for="categoria">Categoría
+          <select id="categoria" formControlName="categoria">
+            <option value="" disabled>Elige una categoría</option>
+            @for (c of categorias; track c.valor) { <option [value]="c.valor">{{ c.texto }}</option> }
+          </select>
+          @if (negocioForm.controls.categoria.invalid && negocioForm.controls.categoria.touched) { <span class="error">Elige una categoría.</span> }
+        </label>
+        <label class="campo ancho-completo" for="descripcion">Descripción
+          <input id="descripcion" type="text" formControlName="descripcion" placeholder="Ej.: Restaurante de comida uruguaya">
+          @if (negocioForm.controls.descripcion.invalid && negocioForm.controls.descripcion.touched) { <span class="error">La descripción es obligatoria.</span> }
+        </label>
+        <label class="campo ancho-completo" for="direccion">Dirección
+          <input id="direccion" type="text" formControlName="direccion" placeholder="Calle, número, código postal y ciudad">
+          @if (negocioForm.controls.direccion.invalid && negocioForm.controls.direccion.touched) { <span class="error">La dirección es obligatoria.</span> }
+        </label>
+        <label class="campo" for="latitud">Latitud
+          <input id="latitud" type="text" inputmode="decimal" formControlName="latitud" placeholder="41.3874">
+        </label>
+        <label class="campo" for="longitud">Longitud
+          <input id="longitud" type="text" inputmode="decimal" formControlName="longitud" placeholder="2.1686">
+        </label>
+        <p class="ancho-completo m-0 -mt-2 font-display text-sm text-muted-foreground">
+          Sin coordenadas el negocio no sale en el mapa. Para obtenerlas: en Google Maps, clic derecho sobre el sitio y pulsa los números que aparecen arriba (se copian).
+        </p>
+        <label class="campo" for="tipoRedSocial">Enlace
+          <select id="tipoRedSocial" formControlName="tipoRedSocial">
+            <option value="">Sin enlace</option>
+            <option value="pagina_web">Página web</option>
+            <option value="instagram">Instagram</option>
+            <option value="facebook">Facebook</option>
+            <option value="youtube">YouTube</option>
+            <option value="twitter">X (Twitter)</option>
+          </select>
+        </label>
+        <label class="campo" for="urlRedSocial">Dirección del enlace
+          <input id="urlRedSocial" type="url" formControlName="urlRedSocial" placeholder="https://…">
+        </label>
       </div>
+      <footer>
+        <button type="button" class="boton boton-borde" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="boton boton-primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+      </footer>
+    </form>
+  }
+
+  <h2 class="antetitulo text-muted-foreground m-0 mb-3">{{ negocios().length }} negocios</h2>
+  @if (cargando()) {
+    <p class="font-lectura text-lg text-muted-foreground">Cargando…</p>
+  } @else {
+    <ul class="lista-admin m-0 p-0 list-none">
+      @for (negocio of negocios(); track negocio.id_negocio) {
+        <li class="fila-admin">
+          <span class="miniatura-admin"><app-icono [nombre]="negocio.categoria === 'panaderia' ? 'casa' : 'tienda'" [tamano]="30" /></span>
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="categoria">{{ textoCategoria(negocio.categoria) }}</span>
+              @if (sinCoordenadas(negocio)) { <span class="etiqueta etiqueta-amarilla">Sin coordenadas: no sale en el mapa</span> }
+            </div>
+            <strong class="font-display text-xl leading-tight">{{ negocio.nombre }}</strong>
+            <span class="font-display text-sm text-muted-foreground">
+              {{ ciudad(negocio) }}@if (negocio.urlRedSocial) { · <a [href]="negocio.urlRedSocial" target="_blank" rel="noopener" class="text-secondary underline underline-offset-2">{{ textoRed(negocio) }}</a>}
+            </span>
+          </div>
+          <div class="acciones">
+            <button type="button" class="boton boton-oscuro boton-pequeno" (click)="editarNegocio(negocio)">Editar</button>
+            <button type="button" class="boton boton-peligro boton-pequeno" (click)="eliminarNegocio(negocio)">Eliminar</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="py-8 font-lectura text-lg text-muted-foreground">Todavía no hay negocios.</li>
       }
-    </div>
-    } @else {
-    <div class="text-center text-gray-500">No hay negocios disponibles.</div>
-    } }
-  </div>
-</div>
+    </ul>
+  }
+</app-marco-admin>

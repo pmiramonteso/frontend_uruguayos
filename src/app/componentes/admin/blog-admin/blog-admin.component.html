@@ -1,117 +1,90 @@
-<div class="space-y-6">
-  
-  @if(!editando && !agregando){
-    <div class="flex justify-center mt-6">
-  <button
-    (click)="agregarBlog()"
-    class="btn-77 max-w-xs px-4 py-2 text-white hover:text-teal-600 bg-teal-400 rounded-md hover:bg-white"
-  >
-    NUEVO BLOG
-  </button>
-</div>
-}
-    @if (mostrarFormularioBlog) {
-    <form [formGroup]="blogForm" (ngSubmit)="agregarBlog()" class="mx-auto p-6 max-w-3xl bg-yellow-100 border-2 border-yellow-300 shadow-lg rounded-lg transition-colors duration-300">
-      
-      <!-- Título -->
-      <div>
-        <label class="block text-sm font-medium mb-1" for="titulo">Título</label>
-        <input
-          id="titulo"
-          type="text"
-          formControlName="titulo"
-          class="w-full border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-          required
-        />
-      </div>
-  
-      <!-- Contenido -->
-      <div>
-         <editor apiKey="qobixfl8d269htsdhbgkwr5cglvx91ltdouomicefl5sxc3x"
-          id="contenido"
-          formControlName="contenido"
-          class="w-full my-5 border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-        >
-        </editor>
-       
-      </div>
-  
-      <!-- Categoría -->
-      <div>
-        <label class="block text-sm font-medium mb-1" for="categoria">Categoría</label>
-        <input
-          id="categoria"
-          type="text"
-          formControlName="categoria"
-          class="w-full border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-          required
-        />
-      </div>
+<app-marco-admin titulo="Revista" descripcion="Las notas de la revista: crea, edita o elimina.">
+  @if (!editando()) {
+    <button acciones type="button" class="boton boton-primario" (click)="nueva()">
+      <span aria-hidden="true" class="text-xl leading-none">+</span> Nueva nota
+    </button>
+  }
 
-      <!-- Imagen -->
-      <div>
-        <label class="block text-sm font-medium mb-1" for="photo">Imagen</label>
-        <input
-          id="photo"
-          type="file"
-          (change)="onFileSelected($event)"
-          class="w-full border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-        />
+  @if (editando(); as e) {
+    <form class="formulario-admin" [formGroup]="blogForm" (ngSubmit)="guardar()" novalidate>
+      <header>
+        <h2 class="m-0 font-display font-bold text-xl">{{ e === 'nueva' ? 'Nueva nota' : 'Editar: ' + e.titulo }}</h2>
+        <button type="button" class="boton boton-borde boton-pequeno" (click)="cancelar()">Cancelar</button>
+      </header>
+      <div class="campos">
+        <label class="campo ancho-completo" for="titulo">Título
+          <input id="titulo" type="text" formControlName="titulo">
+          @if (blogForm.controls.titulo.invalid && blogForm.controls.titulo.touched) {
+            <span class="error">El título es obligatorio (al menos 5 caracteres).</span>
+          }
+        </label>
+        <label class="campo" for="categoria">Categoría
+          <input id="categoria" type="text" formControlName="categoria" list="categorias-existentes" placeholder="Ej.: Música">
+          <span class="ayuda">Escríbela con tildes: así se muestra en la web.</span>
+        </label>
+        <datalist id="categorias-existentes">
+          @for (c of categorias(); track c) { <option [value]="c"></option> }
+        </datalist>
+        <label class="campo" for="status">Estado
+          <select id="status" formControlName="status">
+            <option value="true">Publicada</option>
+            <option value="false">Sin publicar</option>
+          </select>
+        </label>
+        <div class="campo ancho-completo">
+          <span id="etiqueta-contenido">Texto de la nota</span>
+          <editor apiKey="qobixfl8d269htsdhbgkwr5cglvx91ltdouomicefl5sxc3x" id="contenido"
+                  formControlName="contenido" [init]="editorConfig" aria-labelledby="etiqueta-contenido"></editor>
+          @if (blogForm.controls.contenido.invalid && blogForm.controls.contenido.touched) {
+            <span class="error">El texto es obligatorio (al menos 20 caracteres).</span>
+          }
+        </div>
+        <label class="campo ancho-completo" for="photo">Imagen
+          <input id="photo" type="file" accept="image/*" (change)="onFileSelected($event)">
+          <span class="ayuda">
+            @if (e !== 'nueva' && e.photo) { Si no eliges otra, se mantiene la actual. }
+            Mejor horizontal y de al menos 1200 px de ancho.
+          </span>
+        </label>
       </div>
-  
-      <!-- Estado -->
-      <div>
-        <label class="block text-sm font-medium" for="status">Estado</label>
-        <select
-          id="status"
-          formControlName="status"
-          class="w-full border border-yellow-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-          required
-        >
-          <option [value]="true">Activo</option>
-          <option [value]="false">Inactivo</option>
-        </select>
-      </div>
-  
-      <!-- Acciones -->
-      <button
-    type="submit"
-    class="bg-teal-400 text-white px-4 py-2 mt-5 rounded-md hover:bg-teal-600 focus:ring-2 focus:ring-teal-500 w-full">
-    Guardar
-  </button>
+      <footer>
+        <button type="button" class="boton boton-borde" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="boton boton-primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
+      </footer>
     </form>
   }
 
-    <div class="space-y-4 mt-8">
-      @if (!editando && !agregando) {
-        <h2 class="text-2xl font-semibold text-center">Lista de Blogs</h2>
-        @if (blogs && blogs.length > 0) {
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            @for (blog of blogs; track blog.id_blog) {
-              <div class="card">
-                <h3 class="font-semibold text-lg">{{ blog.titulo }}</h3>
-                <p class="text-sm text-gray-400" [innerHTML]="blog.contenido"></p>
-                <div class="mt-4 flex gap-4">
-                  <button
-                    (click)="editarBlog(blog)"
-                    class="btn-77 text-white hover:text-teal-600 bg-teal-400 rounded-md hover:bg-white"
-                  >
-                    EDITAR
-                  </button>
-                  <button
-                    (click)="eliminarBlog(blog)"
-                    class="btn-77 text-white hover:text-teal-600  bg-black hover:bg-white rounded-md"
-                  >
-                    ELIMINAR
-                  </button>
-                </div>
-              </div>
-            }
-          </div>
+  <h2 class="antetitulo text-muted-foreground m-0 mb-3">{{ blogs().length }} notas</h2>
+  @if (cargando()) {
+    <p class="font-lectura text-lg text-muted-foreground">Cargando…</p>
+  } @else {
+    <ul class="lista-admin m-0 p-0 list-none">
+      @for (blog of blogs(); track blog.id_blog) {
+        <li class="fila-admin">
+          @if (imagen(blog); as img) {
+            <img [src]="img" alt="" class="miniatura-admin" loading="lazy">
           } @else {
-          <div class="text-center text-gray-500">No hay blogs disponibles.</div>
-        }
+            <span class="miniatura-admin"><app-icono nombre="nota" [tamano]="28" /></span>
+          }
+          <div class="flex flex-col gap-1.5 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="categoria">{{ categoria(blog) }}</span>
+              @if (blog.status === false) { <span class="etiqueta etiqueta-gris">Sin publicar</span> }
+            </div>
+            <strong class="font-display text-xl leading-tight">{{ blog.titulo }}</strong>
+            <span class="font-display text-sm text-muted-foreground">
+              {{ blog.autor || 'Uruguayos en España' }}@if (blog.createdAt) { · {{ blog.createdAt | date: "d 'de' MMMM 'de' y" }}}
+            </span>
+          </div>
+          <div class="acciones">
+            <a [routerLink]="['/blog', blog.id_blog]" target="_blank" class="boton boton-borde boton-pequeno">Ver</a>
+            <button type="button" class="boton boton-oscuro boton-pequeno" (click)="editarBlog(blog)">Editar</button>
+            <button type="button" class="boton boton-peligro boton-pequeno" (click)="eliminarBlog(blog)">Eliminar</button>
+          </div>
+        </li>
+      } @empty {
+        <li class="py-8 font-lectura text-lg text-muted-foreground">Todavía no hay notas.</li>
       }
-    </div>
-  
-  
+    </ul>
+  }
+</app-marco-admin>

@@ -4,10 +4,11 @@ import { User } from '../../../interface/user';
 import { UsuariosService } from '../../../service/usuarios.service';
 import { NotificacionesService } from '../../../service/notificaciones.service';
 import { AuthService } from '../../../service/auth.service';
+import { MarcoAdminComponent } from '../marco-admin/marco-admin.component';
 
 @Component({
     selector: 'app-lista-usuarios',
-    imports: [DatePipe],
+    imports: [DatePipe, MarcoAdminComponent],
     templateUrl: './usuarios-admin.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './usuarios-admin.component.scss'

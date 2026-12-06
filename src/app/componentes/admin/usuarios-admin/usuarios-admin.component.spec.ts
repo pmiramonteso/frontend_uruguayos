@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -19,7 +20,7 @@ describe('UsuariosAdminComponent', () => {
     localStorage.setItem('user', JSON.stringify({ id_user: 1, nombre: 'Ana', roles: ['admin'] }));
     await TestBed.configureTestingModule({
       imports: [UsuariosAdminComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
     })
     .compileComponents();
 

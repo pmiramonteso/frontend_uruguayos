@@ -1,0 +1,26 @@
+:host { display: block; }
+
+.tabla-usuarios {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  text-align: left;
+}
+.tabla-usuarios thead th {
+  background: var(--color-foreground);
+  color: var(--color-background);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.75rem 1rem;
+}
+.tabla-usuarios tbody th, .tabla-usuarios td {
+  padding: 0.75rem 1rem;
+  border-top: 1.5px solid var(--color-border);
+  vertical-align: middle;
+}
+.tabla-usuarios tbody th { font-weight: 600; }
+.tabla-usuarios tbody tr:hover { background: var(--color-muted); }
