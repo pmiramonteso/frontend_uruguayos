@@ -33,7 +33,7 @@
         </label>
         <div class="campo ancho-completo">
           <span id="etiqueta-contenido">Texto de la nota</span>
-          <editor apiKey="qobixfl8d269htsdhbgkwr5cglvx91ltdouomicefl5sxc3x" id="contenido"
+          <editor id="contenido" licenseKey="gpl"
                   formControlName="contenido" [init]="editorConfig" aria-labelledby="etiqueta-contenido"></editor>
           @if (blogForm.controls.contenido.invalid && blogForm.controls.contenido.touched) {
             <span class="error">El texto es obligatorio (al menos 20 caracteres).</span>

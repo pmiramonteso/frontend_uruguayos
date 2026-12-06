@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectionStrategy, computed, inject, signal } 
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { EditorModule } from '@tinymce/tinymce-angular';
+import { EditorModule, TINYMCE_SCRIPT_SRC } from '@tinymce/tinymce-angular';
 import { BlogService } from '../../../service/blog.service';
 import { NotificacionesService } from '../../../service/notificaciones.service';
 import { Blog } from '../../../interface/blog';
@@ -16,7 +16,9 @@ import { nombreCategoria, notasRecientes } from '../../home/home.datos';
   imports: [ReactiveFormsModule, EditorModule, RouterModule, DatePipe, MarcoAdminComponent, IconoComponent],
   templateUrl: './blog-admin.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styleUrl: './blog-admin.component.scss'
+  styleUrl: './blog-admin.component.scss',
+  // El editor se carga desde la propia web, no desde la nube de TinyMCE (ver editorConfig)
+  providers: [{ provide: TINYMCE_SCRIPT_SRC, useValue: '/tinymce/tinymce.min.js' }]
 })
 export class BlogAdminComponent implements OnInit {
   private fb = inject(FormBuilder);
@@ -40,7 +42,15 @@ export class BlogAdminComponent implements OnInit {
     status: ['true'],
   });
 
+  // TinyMCE se sirve desde la propia web (/tinymce, copiado en angular.json) con licencia GPL:
+  // no depende de la nube de TinyMCE ni de registrar el dominio con una API key.
   readonly editorConfig = {
+    base_url: '/tinymce',
+    suffix: '.min',
+    promotion: false,
+    branding: false,
+    // Formatos con nombre en castellano (el título de la nota ya es el h1 de la página)
+    block_formats: 'Párrafo=p; Título=h2; Subtítulo=h3; Cita=blockquote',
     height: 480,
     menubar: false,
     plugins: ['advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview', 'anchor', 'searchreplace', 'wordcount'],
