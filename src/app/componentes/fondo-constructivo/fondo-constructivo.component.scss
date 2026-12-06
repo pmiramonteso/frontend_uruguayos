@@ -1,0 +1,113 @@
+:host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  --trazo: var(--color-tinta);
+  --opacidad-reticula: 0.13;
+  --opacidad-simbolo: 0.2;
+  --opacidad-bloque: 0.09;
+}
+:host(.tono-papel) {
+  --trazo: var(--color-papel);
+  --opacidad-reticula: 0.12;
+  --opacidad-simbolo: 0.18;
+}
+
+svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Filetes de la retícula: se trazan una vez al cargar */
+.reticula path {
+  fill: none;
+  stroke: var(--trazo);
+  stroke-width: 1.5;
+  opacity: var(--opacidad-reticula);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trazar 1.6s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+
+/* Símbolos: se dibujan, se quedan un rato y se desvanecen, por turnos */
+.simbolo {
+  fill: none;
+  stroke: var(--trazo);
+  stroke-width: 1.6;
+  opacity: 0;
+  animation: turno 22s ease-in-out infinite;
+}
+.simbolo path,
+.simbolo circle,
+.simbolo ellipse {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: inherit;
+  animation-name: dibujar;
+}
+.palabra {
+  fill: var(--trazo);
+  stroke: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: 0.08em;
+}
+
+/* Bloques de color plano que aparecen y desaparecen muy despacio */
+.bloque {
+  opacity: 0;
+  animation: bloque 21s ease-in-out infinite;
+}
+.bloque-sol { fill: var(--color-sol); }
+.bloque-bordo { fill: var(--color-bordo); }
+.bloque-tinta { fill: var(--color-tinta); }
+:host(.tono-papel) .bloque-tinta { fill: var(--color-papel); }
+
+@keyframes trazar {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes turno {
+  0%   { opacity: 0; }
+  6%   { opacity: var(--opacidad-simbolo); }
+  68%  { opacity: var(--opacidad-simbolo); }
+  82%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes dibujar {
+  0%   { stroke-dashoffset: 1; }
+  22%  { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; }
+}
+@keyframes bloque {
+  0%, 100% { opacity: 0; }
+  30%, 60% { opacity: var(--opacidad-bloque); }
+}
+
+:host(.pausado) .reticula path,
+:host(.pausado) .simbolo,
+:host(.pausado) .simbolo path,
+:host(.pausado) .simbolo circle,
+:host(.pausado) .simbolo ellipse,
+:host(.pausado) .bloque {
+  animation-play-state: paused;
+}
+
+/* Sin movimiento: la composición completa, quieta */
+@media (prefers-reduced-motion: reduce) {
+  .reticula path, .simbolo path, .simbolo circle, .simbolo ellipse {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .simbolo {
+    animation: none;
+    opacity: var(--opacidad-simbolo);
+  }
+  .bloque {
+    animation: none;
+    opacity: 0.07;
+  }
+}

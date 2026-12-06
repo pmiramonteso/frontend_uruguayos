@@ -80,19 +80,19 @@
       </p>
       <!-- Redes Sociales -->
       @if(negocioSeleccionado?.tipoRedSocial === 'instagram') {
-        <i class="fab fa-instagram text-pink-500 text-xl"></i>
+        <app-icono nombre="instagram" [tamano]="24" class="text-pink-500" />
       }
       @if(negocioSeleccionado?.tipoRedSocial === 'twitter') {
-        <i class="fab fa-twitter text-blue-400 text-xl"></i>
+        <app-icono nombre="x" [tamano]="24" class="text-blue-400" />
       }
       @if(negocioSeleccionado?.tipoRedSocial === 'facebook') {
-        <i class="fab fa-facebook text-blue-600 text-xl"></i>
+        <app-icono nombre="facebook" [tamano]="24" class="text-blue-600" />
       }
       @if(negocioSeleccionado?.tipoRedSocial === 'youtube') {
-        <i class="fab fa-youtube text-red-500 text-xl"></i>
+        <app-icono nombre="youtube" [tamano]="24" class="text-red-500" />
       }
       @if(negocioSeleccionado?.tipoRedSocial === 'pagina_web') {
-        <i class="fas fa-globe text-green-500 text-xl"></i>
+        <app-icono nombre="mundo" [tamano]="24" class="text-green-500" />
       }
 
       <a [href]="$safeNavigationMigration(negocioSeleccionado?.urlRedSocial)" target="_blank" class="text-blue-400 underline">

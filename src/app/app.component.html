@@ -1,8 +1,9 @@
-@if(showNavbar){
+@if (showNavbar) {
+    <a href="#contenido" class="saltar">Saltar al contenido</a>
     <app-navegacion></app-navegacion>
 }
-<div [ngClass]="{ 'content': !excludeMargin && !isHomeRoute, 'content-excluded': excludeMargin, 'home-active': isHomeRoute }">
+<main id="contenido" tabindex="-1" class="outline-none">
     <router-outlet></router-outlet>
-</div>
+</main>
 <app-notificacion></app-notificacion>
 <app-banner-cookies></app-banner-cookies>

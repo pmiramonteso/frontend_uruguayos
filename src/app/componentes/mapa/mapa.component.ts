@@ -25,9 +25,11 @@ const icono = (url: string, tamano: number, anclaY = tamano): Leaflet.Icon => L.
   popupAnchor: [0, -anclaY],
 });
 
+import { IconoComponent } from '../icono/icono.component';
+
 @Component({
     selector: 'app-mapa',
-    imports: [FooterComponent],
+    imports: [FooterComponent, IconoComponent],
     templateUrl: './mapa.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './mapa.component.scss'

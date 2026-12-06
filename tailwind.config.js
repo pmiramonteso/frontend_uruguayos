@@ -18,9 +18,8 @@ module.exports = {
           pastelRed: '#ef5350',
           pastelVioleta: '#7d54c4',
         },
+        // Las familias de la identidad (display, lectura, sans) están en @theme, en styles.scss
         fontFamily: {
-          poppins: ['Poppins', 'sans-serif'],
-          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
           mono: ['Courier New', 'monospace'],
         },
         screens: {

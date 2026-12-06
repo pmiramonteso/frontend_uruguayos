@@ -1,23 +1,44 @@
-<section class="bg-teal-500 text-white py-16">
-  <div class="max-w-4xl mx-auto text-center">
-    <h2 class="text-4xl font-bold">¡Sé parte de nuestra comunidad!</h2>
-    <p class="mt-4 text-lg">Descubre, conecta y celebra lo mejor de Uruguay en España.</p>
-    
-    <a href="/registro" class="mt-6 inline-block bg-yellow-400 text-white font-semibold py-3 px-8 rounded-lg shadow-lg hover:bg-yellow-500 transition duration-300">Únete Ahora</a>
-
-    <div class="mt-8 flex justify-center space-x-6">
-      <a href="https://instagram.com/uruguayosenespanya" target="_blank" class="text-white hover:text-yellow-400 transition duration-300">
-        <i class="fab fa-instagram fa-2x"></i>
-      </a>
-      <a href="https://www.youtube.com/@uruguayosenespana8508" target="_blank" class="text-white hover:text-yellow-400 transition duration-300">
-        <i class="fab fa-youtube fa-2x"></i>
-      </a>
+<footer class="relative overflow-hidden bg-tinta text-papel font-display">
+  <app-fondo-constructivo tono="papel" class="fondo-pie" />
+  <div class="relative z-10 mx-auto max-w-[1320px] px-5 lg:px-10 pt-16 lg:pt-20 pb-10 flex flex-col gap-14 lg:gap-16">
+    <div class="flex flex-wrap items-end justify-between gap-8 lg:gap-16">
+      <p class="m-0 font-extrabold text-[clamp(3.5rem,7.5vw,7rem)] leading-[0.88] tracking-[-0.045em]">Súmate<br>a la ronda.</p>
+      <div class="flex flex-col gap-5 max-w-[380px]">
+        <p class="m-0 font-lectura text-xl leading-relaxed">Descubre, conecta y celebra lo mejor de Uruguay en España.</p>
+        <a routerLink="/registro" class="boton boton-sol self-start">Crear una cuenta</a>
+      </div>
     </div>
 
-    <div class="mt-8 flex justify-center gap-6 text-sm">
-      <a routerLink="/cookies" class="hover:text-yellow-400 underline transition duration-300">Política de cookies</a>
-      <button (click)="cookies.configurar()" class="hover:text-yellow-400 underline transition duration-300">Configurar cookies</button>
+    <div class="grid gap-8 grid-cols-[repeat(auto-fit,minmax(190px,1fr))] border-t-[1.5px] border-tinta-suave pt-8 text-base">
+      <div class="flex flex-col gap-3">
+        <picture>
+          <source type="image/avif" srcset="assets/img/r/logo-blanco-320.avif">
+          <img src="assets/img/r/logo-blanco-320.webp" alt="Uruguayos en España" width="320" height="142" loading="lazy" class="w-[140px] h-auto">
+        </picture>
+        <span class="text-sm text-gris-pie">Comunidad de uruguayos en España desde 2021.</span>
+      </div>
+      <nav aria-label="Secciones" class="flex flex-col gap-2">
+        <h2 class="antetitulo text-sol m-0 mb-1">Explorar</h2>
+        <a routerLink="/blog" class="enlace-pie">Revista</a>
+        <a routerLink="/calendario" class="enlace-pie">Agenda</a>
+        <a routerLink="/mapa" class="enlace-pie">Mapa de negocios</a>
+        <a routerLink="/graficos" class="enlace-pie">En cifras</a>
+        <a routerLink="/presentacion" class="enlace-pie">Nuestra historia</a>
+      </nav>
+      <div class="flex flex-col gap-2">
+        <h2 class="antetitulo text-sol m-0 mb-1">Síguenos</h2>
+        <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="enlace-pie flex items-center gap-2">
+          <app-icono nombre="instagram" [tamano]="20" [trazo]="1.75" /> Instagram
+        </a>
+        <a href="https://www.youtube.com/@uruguayosenespana8508" target="_blank" rel="noopener" class="enlace-pie flex items-center gap-2">
+          <app-icono nombre="youtube" [tamano]="20" [trazo]="1.75" /> YouTube
+        </a>
+      </div>
+      <div class="flex flex-col gap-2">
+        <h2 class="antetitulo text-sol m-0 mb-1">Legal</h2>
+        <a routerLink="/cookies" class="enlace-pie">Política de cookies</a>
+        <button type="button" (click)="cookies.configurar()" class="enlace-pie text-left cursor-pointer">Configurar cookies</button>
+      </div>
     </div>
   </div>
-</section>
-
+</footer>

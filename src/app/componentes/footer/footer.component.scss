@@ -1,0 +1,19 @@
+.enlace-pie {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  color: var(--color-papel);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.enlace-pie:hover {
+  color: var(--color-sol);
+}
+
+/* Retícula muy suave detrás de todo el pie */
+footer .fondo-pie {
+  --opacidad-simbolo: 0.1;
+  --opacidad-reticula: 0.08;
+  --opacidad-bloque: 0.05;
+}

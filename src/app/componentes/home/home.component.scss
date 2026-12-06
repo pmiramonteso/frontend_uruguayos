@@ -1,62 +1,214 @@
-/* Ajustes para prevenir scroll horizontal */
-html, body {
-    width: 100%;
-    margin: 0;
-    padding: 0;
-    overflow-x: hidden;
-  }
-  
-  /* Ajustes específicos para home component */
-  :host {
-    display: block;
-    width: 100%;
-    overflow-x: hidden;
-  }
-  
-  /* La primera sección (foto) debe estar justo después de la navegación */
-  .relative.h-screen.bg-cover.bg-center {
-    padding-top: 0;
-    z-index: 1;
-  }
-  .inset-0{
-    margin-top: 140px;
-  }
+:host {
+  display: block;
+}
 
+/* Portada: alta, con la retícula animada un poco más presente que en el pie */
+.portada {
+  min-height: clamp(520px, 78svh, 760px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+/* Retícula muy suave en toda la portada, para que no distraiga del texto */
+.portada .fondo-portada {
+  --opacidad-simbolo: 0.11;
+  --opacidad-reticula: 0.08;
+  --opacidad-bloque: 0.05;
+}
 
-  /* Ajustes responsivos para móviles */
-  @media (max-width: 767px) {
-    /* Contenedor principal */
-    .max-w-full {
-      width: 100% !important;
-      padding-left: 1rem !important;
-      padding-right: 1rem !important;
-      box-sizing: border-box !important;
-    }
-  
-    /* Contenedor de la sección "BIENVENIDOS A LA COMUNIDAD" */
-    .max-w-full > .mx-auto {
-      width: 100% !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
-    }
-  
-    /* Ajustes para los artículos */
-    .container.mx-auto {
-      width: 100% !important;
-      padding-left: 1rem !important;
-      padding-right: 1rem !important;
-      box-sizing: border-box !important;
-    }
-  
-    /* Ajuste específico para las tarjetas en la sección principal */
-    .grid-cols-1.md\:grid-cols-3 > div {
-      width: 100% !important;
-      max-width: 100% !important;
-    }
-  
-    /* Asegura que las imágenes no causen desbordamiento */
-    img {
-      max-width: 100%;
-      height: auto;
+/* Sello «Nuestro norte es el Sur», girado como un sello de goma */
+.sello {
+  flex: 0 0 auto;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--color-sol);
+  color: var(--color-tinta);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.1;
+  transform: rotate(-8deg);
+}
+@media (min-width: 1024px) {
+  .sello {
+    width: 168px;
+    height: 168px;
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sello {
+    animation: girar-sello 1.2s cubic-bezier(.2, .8, .2, 1.2) 0.6s both;
+  }
+}
+@keyframes girar-sello {
+  from { opacity: 0; transform: rotate(-40deg) scale(0.6); }
+  to { opacity: 1; transform: rotate(-8deg) scale(1); }
+}
+
+/* Las tres puertas: compartimentos separados por filetes */
+.puerta {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 2rem 1.25rem 2.25rem;
+  border-bottom: 1.5px solid var(--color-tinta);
+}
+.puerta:last-child { border-bottom: 0; }
+@media (min-width: 768px) {
+  .puerta {
+    padding: 2.5rem 2rem 2.75rem;
+    border-bottom: 0;
+    border-right: 1.5px solid var(--color-tinta);
+  }
+}
+@media (min-width: 1024px) {
+  .puerta { padding-inline: 2.5rem; }
+  .puerta:first-child { padding-left: 0; }
+  .puerta:last-child { padding-right: 0; border-right: 0; }
+}
+.puerta .numero {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 3.5rem;
+  line-height: 1;
+  color: var(--color-bordo);
+}
+.puerta h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.puerta p {
+  margin: 0;
+  font-family: var(--font-lectura);
+  font-size: 1.1875rem;
+  line-height: 1.45;
+  color: var(--color-tinta-suave);
+}
+.puerta .enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* Títulos de sección */
+.titulo-seccion,
+.cabecera-seccion h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.cabecera-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  margin-bottom: 2.5rem;
+  border-bottom: 1.5px solid var(--color-tinta);
+}
+.cabecera-seccion p {
+  margin: 0;
+  flex: 1 1 280px;
+  max-width: 46ch;
+  font-family: var(--font-lectura);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+  color: var(--color-tinta-suave);
+}
+
+/* Imágenes de las notas secundarias: si son de poca resolución, en blanco y negro disimulan */
+.nota-mini {
+  filter: grayscale(1) contrast(1.1);
+  transition: filter 0.4s ease;
+}
+article:hover .nota-mini { filter: none; }
+
+/* Zoom suave en las fotos al pasar el ratón */
+.foto img {
+  transition: transform 0.6s cubic-bezier(.2, .7, .2, 1);
+}
+.foto:hover img {
+  transform: scale(1.03);
+}
+
+/* La ronda: carrusel en móvil, mosaico escalonado en escritorio */
+.ronda {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-inline: 1.25rem;
+  scrollbar-width: none;
+}
+.ronda::-webkit-scrollbar { display: none; }
+.ronda > li {
+  flex: 0 0 68%;
+  scroll-snap-align: center;
+}
+@media (min-width: 640px) {
+  .ronda > li { flex-basis: 42%; }
+}
+@media (min-width: 1024px) {
+  .ronda {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1.5rem;
+    overflow: visible;
+    padding-inline: 2.5rem;
+    align-items: start;
+  }
+  .ronda > li:nth-child(2) { margin-top: 72px; }
+  .ronda > li:nth-child(4) { margin-top: 120px; }
+}
+
+/* Cifras de negocios: número arriba, texto debajo, separados por filetes */
+.cifras > div {
+  flex: 1 1 110px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1.125rem 1rem;
+  border-left: 1.5px solid var(--color-tinta);
+}
+.cifras > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+/* Aparición al entrar en pantalla, sin JavaScript (solo donde el navegador lo soporta) */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .aparecer {
+      animation: aparecer linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
     }
   }
+}
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(32px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foto img, .nota-mini { transition: none; }
+  .foto:hover img { transform: none; }
+}

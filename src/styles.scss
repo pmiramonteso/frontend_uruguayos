@@ -2,22 +2,141 @@
 @plugin "daisyui";
 @config "../tailwind.config.js";
 
-/* Poppins servida desde la propia web (antes Google Fonts, que recibía la IP de cada visitante
-   sin consentimiento). Solo los pesos que se usaban (400 y 600) y el juego latino, que cubre el
-   español. Licencia: assets/fonts/Poppins-OFL.txt (SIL Open Font License 1.1). */
+/* ==========================================================================
+   Identidad «La ronda»: tipografías, paleta y estilos base.
+   La guía visual completa está en DISENO.md.
+   ========================================================================== */
+
+/* Fuentes servidas desde la propia web (Google Fonts recibiría la IP de cada visitante sin
+   consentimiento). Variables en peso y solo el juego latino, que cubre el español.
+   Licencias (SIL Open Font License 1.1): assets/fonts/BricolageGrotesque-OFL.txt y Newsreader-OFL.txt */
 @font-face {
-  font-family: 'Poppins';
+  font-family: 'Bricolage Grotesque';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('fonts/poppins-latin-400-normal.woff2') format('woff2');
+  src: url('fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2-variations');
 }
 @font-face {
-  font-family: 'Poppins';
+  font-family: 'Newsreader';
   font-style: normal;
-  font-weight: 600;
+  font-weight: 200 800;
   font-display: swap;
-  src: url('fonts/poppins-latin-600-normal.woff2') format('woff2');
+  src: url('fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Newsreader';
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url('fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations');
+}
+
+/* Paleta sacada de las fotos de la comunidad (el termo, la yerba, el atardecer).
+   Genera las clases de Tailwind: bg-papel, text-tinta, border-tinta, text-bordo, font-display... */
+@theme {
+  --color-papel: #FFFFFF;        /* fondo */
+  --color-tostado: #F4F2EE;      /* bandas */
+  --color-tinta: #1D1B18;        /* texto y filetes */
+  --color-tinta-suave: #4A453E;  /* texto secundario: 9,7:1 sobre blanco */
+  --color-bordo: #9E2F22;        /* acción principal: 7,4:1 sobre blanco */
+  --color-sol: #C99A3A;          /* sellos y foco; solo sobre tinta o como fondo de texto en tinta */
+  --color-celeste: #8EC3DD;      /* solo en el logo */
+  --color-gris-pie: #BDB5A6;     /* texto secundario sobre tinta */
+
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-lectura: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-papel);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-sol);
+    outline-offset: 3px;
+  }
+}
+
+/* Antetítulo (categoría, fecha, etiqueta de sección) */
+.antetitulo {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Botón de la identidad: rectangular, sin sombra; sube 2 px al pasar el ratón */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.5rem;
+  border-radius: 2px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  cursor: pointer;
+}
+.boton:hover { transform: translateY(-2px); }
+.boton-bordo { background: var(--color-bordo); color: #FFF8EE; }
+.boton-bordo:hover { background: #84261B; }
+.boton-tinta { background: var(--color-tinta); color: var(--color-papel); }
+.boton-tinta:hover { background: #000; }
+.boton-sol { background: var(--color-sol); color: var(--color-tinta); font-weight: 700; }
+.boton-sol:hover { background: #D8AB4E; }
+.boton-borde { border: 1.5px solid currentColor; }
+
+/* Enlace con flecha: «Leer la revista →» */
+.enlace-flecha {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+.enlace-flecha:hover { text-decoration-line: underline; color: var(--color-bordo); }
+
+/* Solo para lectores de pantalla */
+.solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Enlace «Saltar al contenido»: invisible hasta que se llega con el teclado */
+.saltar {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1100;
+  padding: 0.75rem 1rem;
+  background: var(--color-tinta);
+  color: var(--color-papel);
+  font-family: var(--font-display);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.saltar:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .boton, .boton:hover { transition: none; transform: none; }
 }
 
   .fc-toolbar-title {

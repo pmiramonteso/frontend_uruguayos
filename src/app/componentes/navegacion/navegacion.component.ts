@@ -5,10 +5,12 @@ import { ModalService } from '../../service/modal.service';
 import { RegistroComponent } from '../user/registro/registro.component';
 import { LoginComponent } from '../user/login/login.component';
 import { environment } from '../../environments/environment';
+import { IconoComponent } from '../icono/icono.component';
 
 @Component({
     selector: 'app-navegacion',
-    imports: [RouterModule, RegistroComponent, LoginComponent],
+    imports: [RouterModule, RegistroComponent, LoginComponent, IconoComponent],
+    host: { '(document:keydown.escape)': 'cerrarMenus()' },
     templateUrl: './navegacion.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './navegacion.component.scss'
@@ -23,6 +25,15 @@ export class NavegacionComponent {
   userName = '';
   userImage: string = "/assets/img/avatar-IG.webp";
   isDropdownMenuOpen = false;
+
+  // Secciones públicas, en el orden del menú
+  readonly secciones = [
+    { ruta: '/blog', texto: 'Revista' },
+    { ruta: '/calendario', texto: 'Agenda' },
+    { ruta: '/mapa', texto: 'Mapa de negocios' },
+    { ruta: '/graficos', texto: 'En cifras' },
+    { ruta: '/presentacion', texto: 'Nuestra historia' },
+  ];
 
   constructor(public router: Router, private authService: AuthService, private modalService: ModalService) {}
 
@@ -58,6 +69,11 @@ export class NavegacionComponent {
     this.isMobileMenuOpen = false;
   }
 
+  cerrarMenus(): void {
+    this.isMobileMenuOpen = false;
+    this.isDropdownMenuOpen = false;
+  }
+
 toggleDropdownMenu(): void {
   this.isDropdownMenuOpen = !this.isDropdownMenuOpen;
 }
@@ -75,6 +91,7 @@ logout(): void {
     this.authService.logout().subscribe({
       next: () => {
         this.limpiarSesion();
+        this.cerrarMenus();
         this.router.navigate(['/home']);
       },
       error: (err) => {
@@ -84,6 +101,7 @@ logout(): void {
   }
 
   openModal(modalType: 'login' | 'registro'): void {
+    this.cerrarMenus();
     this.showModal = modalType;
     this.modalService.openModal();
   }
