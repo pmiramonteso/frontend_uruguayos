@@ -122,10 +122,14 @@ export class MapaComponent implements OnInit, AfterViewInit, OnDestroy {
     }).setView([40.4637, -3.7492], 6);
 
     L.control.zoom({ position: 'topright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(this.map);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // La web envía «Referrer-Policy: no-referrer», y OpenStreetMap responde 403 a las teselas
+    // que llegan sin Referer (su política de uso lo exige). Aquí se envía solo el dominio.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      referrerPolicy: 'strict-origin-when-cross-origin',
+      maxZoom: 19,
       noWrap: true,
       bounds: [[-90, -180], [90, 180]],
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     }).addTo(this.map);
 
     const actualizarCentro = () => {
@@ -146,8 +150,11 @@ export class MapaComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  /** Pinta los marcadores de los negocios del filtro actual. */
-  pintarMarcadores(): void {
+  /**
+   * Pinta los marcadores de los negocios del filtro actual y encuadra el mapa para que se vean
+   * todos (antes el mapa abría centrado en Madrid y, en móvil, Barcelona quedaba fuera).
+   */
+  pintarMarcadores(encuadrar = true): void {
     if (!this.map) return;
     if (this.grupo) this.map.removeLayer(this.grupo);
     this.marcadores.clear();
@@ -178,6 +185,14 @@ export class MapaComponent implements OnInit, AfterViewInit, OnDestroy {
       this.grupo.addLayer(marcador);
     }
     this.map.addLayer(this.grupo);
+
+    if (encuadrar && this.marcadores.size) {
+      // Canarias queda tan lejos que, si entra en el encuadre, la península se ve diminuta:
+      // se encuadran los de la península y Baleares si los hay; si no, todos
+      const puntos = [...this.marcadores.values()].map(m => m.getLatLng());
+      const peninsula = puntos.filter(p => p.lat > 34);
+      this.map.fitBounds(L.latLngBounds(peninsula.length ? peninsula : puntos), { padding: [48, 48], maxZoom: 13 });
+    }
   }
 
   elegirCategoria(clave: string | null): void {
