@@ -27,7 +27,7 @@
     "@tinymce/tinymce-angular": "^9.1.2",
     "autoprefixer": "^10.4.20",
     "leaflet": "^1.9.4",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "postcss": "^8.5.31",
     "rxjs": "~7.8.0",
     "tailwindcss": "^4.3.3",
