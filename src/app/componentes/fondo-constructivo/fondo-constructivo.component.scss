@@ -29,7 +29,7 @@ svg {
   opacity: var(--opacidad-reticula);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: trazar 1.6s cubic-bezier(.6, 0, .2, 1) forwards;
+  animation: trazar 1.1s cubic-bezier(.6, 0, .2, 1) forwards;
 }
 
 /* Símbolos: se dibujan, se quedan un rato y se desvanecen, por turnos */
@@ -38,7 +38,7 @@ svg {
   stroke: var(--trazo);
   stroke-width: 1.6;
   opacity: 0;
-  animation: turno 22s ease-in-out infinite;
+  animation: turno 16s ease-in-out infinite;
 }
 .simbolo path,
 .simbolo circle,
@@ -60,7 +60,7 @@ svg {
 /* Bloques de color plano que aparecen y desaparecen muy despacio */
 .bloque {
   opacity: 0;
-  animation: bloque 21s ease-in-out infinite;
+  animation: bloque 16s ease-in-out infinite;
 }
 /* Los primarios de Torres García, de la paleta base */
 .bloque-amarillo { fill: var(--color-amarillo); }
@@ -73,16 +73,17 @@ svg {
 @keyframes trazar {
   to { stroke-dashoffset: 0; }
 }
+/* Ciclo de 16 s: aparece y se dibuja en ~1,6 s, se queda casi 11 s y se desvanece */
 @keyframes turno {
   0%   { opacity: 0; }
-  6%   { opacity: var(--opacidad-simbolo); }
-  68%  { opacity: var(--opacidad-simbolo); }
-  82%  { opacity: 0; }
+  4%   { opacity: var(--opacidad-simbolo); }
+  80%  { opacity: var(--opacidad-simbolo); }
+  92%  { opacity: 0; }
   100% { opacity: 0; }
 }
 @keyframes dibujar {
   0%   { stroke-dashoffset: 1; }
-  22%  { stroke-dashoffset: 0; }
+  10%  { stroke-dashoffset: 0; }
   100% { stroke-dashoffset: 0; }
 }
 @keyframes bloque {

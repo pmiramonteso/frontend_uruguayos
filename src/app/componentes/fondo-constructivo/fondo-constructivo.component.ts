@@ -62,7 +62,7 @@ interface CeldaColocada extends Celda {
       @for (c of bloques; track $index) {
         <rect [attr.class]="'bloque bloque-' + c.bloque"
               [attr.x]="c.x" [attr.y]="c.y" [attr.width]="c.w" [attr.height]="c.h"
-              [style.animation-delay.s]="$index * 5 + 2" />
+              [style.animation-delay.s]="$index * 1.5 + 0.5" />
       }
       <!-- Retícula -->
       <g class="reticula">
@@ -72,7 +72,7 @@ interface CeldaColocada extends Celda {
       </g>
       <!-- Símbolos -->
       @for (c of conSimbolo; track $index) {
-        <g class="simbolo" [attr.transform]="transformar(c)" [style.animation-delay.s]="c.orden * 0.9 + 0.8">
+        <g class="simbolo" [attr.transform]="transformar(c)" [style.animation-delay.s]="c.orden * 0.22 + 0.3">
           @switch (c.simbolo) {
             @case ('sol') { <circle cx="50" cy="50" r="18" pathLength="1"/><path d="M50 8v14M50 78v14M8 50h14M78 50h14M20 20l10 10M70 70l10 10M20 80l10-10M70 30l10-10" pathLength="1"/> }
             @case ('pez') { <path d="M8 50c18-26 46-26 64 0-18 26-46 26-64 0z" pathLength="1"/><path d="M72 50l20-16v32z" pathLength="1"/><circle cx="26" cy="46" r="3" pathLength="1"/> }
