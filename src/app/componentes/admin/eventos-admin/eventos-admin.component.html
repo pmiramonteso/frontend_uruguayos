@@ -1,42 +1,138 @@
-<app-marco-admin titulo="Eventos" descripcion="La agenda de la comunidad: conciertos, peñas, encuentros…">
-  @if (!mostrarFormularioEvento) {
+<app-marco-admin titulo="Eventos" descripcion="La agenda de la comunidad: conciertos, giras, exposiciones, peñas…">
+  @if (!editando()) {
     <button acciones type="button" class="boton boton-primario" (click)="nuevoEvento()">
       <span aria-hidden="true" class="text-xl leading-none">+</span> Nuevo evento
     </button>
   }
 
-  @if (mostrarFormularioEvento) {
+  @if (editando(); as e) {
     <form class="formulario-admin" [formGroup]="eventoForm" (ngSubmit)="guardarEvento()" novalidate>
       <header>
-        <h2 class="m-0 font-display font-bold text-xl">{{ eventoEditando ? 'Editar: ' + eventoEditando.titulo : 'Nuevo evento' }}</h2>
-        <button type="button" class="boton boton-borde boton-pequeno" (click)="limpiarFormulario()">Cancelar</button>
+        <h2 class="m-0 font-display font-bold text-xl">{{ e === 'nuevo' ? 'Nuevo evento' : 'Editar: ' + e.titulo }}</h2>
+        <button type="button" class="boton boton-borde boton-pequeno" (click)="cancelar()">Cancelar</button>
       </header>
+
       <div class="campos">
+        <!-- Tipo -->
+        <fieldset class="campo ancho-completo border-0 p-0 m-0">
+          <legend class="mb-1.5">¿Qué tipo de evento es?</legend>
+          <div class="tipos" role="radiogroup" aria-label="Tipo de evento">
+            @for (t of tipos; track t.valor) {
+              <label class="tipo" [class.activo]="tipo === t.valor">
+                <input type="radio" formControlName="tipo" [value]="t.valor" class="solo-lector">
+                <strong>{{ t.texto }}</strong>
+                <span>{{ t.ayuda }}</span>
+              </label>
+            }
+          </div>
+        </fieldset>
+
         <label class="campo ancho-completo" for="titulo">Título
-          <input type="text" id="titulo" formControlName="titulo">
+          <input type="text" id="titulo" formControlName="titulo" [placeholder]="tipo === 'gira' ? 'Ej.: No Te Va Gustar, gira España 2027' : ''">
           @if (eventoForm.get('titulo')?.invalid && eventoForm.get('titulo')?.touched) { <span class="error">El título es obligatorio.</span> }
         </label>
 
-        <label class="campo" for="fecha">Fecha de inicio
-          <input type="date" id="fecha" formControlName="fecha">
-          @if (eventoForm.get('fecha')?.invalid && eventoForm.get('fecha')?.touched) { <span class="error">La fecha es obligatoria.</span> }
-        </label>
-        <label class="campo" for="fecha_fin">Fecha de fin <span class="ayuda">Opcional, para giras o eventos de varios días</span>
-          <input type="date" id="fecha_fin" formControlName="fecha_fin">
-        </label>
+        <!-- Fecha única y temporada -->
+        @if (tipo !== 'gira') {
+          <label class="campo" for="fecha">{{ tipo === 'temporada' ? 'Abre el' : 'Fecha' }}
+            <input type="date" id="fecha" formControlName="fecha">
+            @if (eventoForm.get('fecha')?.invalid && eventoForm.get('fecha')?.touched) { <span class="error">La fecha es obligatoria.</span> }
+          </label>
+          <label class="campo" for="fecha_fin">{{ tipo === 'temporada' ? 'Cierra el' : 'Hasta el' }}
+            @if (tipo === 'unico') { <span class="ayuda">Opcional, si dura unos pocos días seguidos</span> }
+            <input type="date" id="fecha_fin" formControlName="fecha_fin">
+            @if (eventoForm.get('fecha_fin')?.invalid && eventoForm.get('fecha_fin')?.touched) { <span class="error">Una temporada necesita fecha de cierre.</span> }
+          </label>
+        }
+        @if (tipo === 'unico') {
+          <label class="campo" for="hora_inicio">Hora de inicio
+            <input type="time" id="hora_inicio" formControlName="hora_inicio">
+            @if (eventoForm.get('hora_inicio')?.invalid && eventoForm.get('hora_inicio')?.touched) { <span class="error">La hora es obligatoria.</span> }
+          </label>
+          <label class="campo" for="hora_fin">Hora de fin <span class="ayuda">Opcional</span>
+            <input type="time" id="hora_fin" formControlName="hora_fin">
+          </label>
+        }
+        @if (tipo === 'temporada') {
+          <label class="campo ancho-completo" for="horario">Horario <span class="ayuda">Opcional. Ej.: «Mar–Dom, 10–20 h»</span>
+            <input type="text" id="horario" formControlName="horario" maxlength="120">
+          </label>
+        }
+        @if (tipo !== 'gira') {
+          <label class="campo ancho-completo" for="ubicacion">Dónde
+            <input type="text" id="ubicacion" formControlName="ubicacion" placeholder="Ej.: Casal de la Verneda, Barcelona">
+            @if (eventoForm.get('ubicacion')?.invalid && eventoForm.get('ubicacion')?.touched) { <span class="error">El lugar es obligatorio.</span> }
+          </label>
+        }
 
-        <label class="campo" for="hora_inicio">Hora de inicio
-          <input type="time" id="hora_inicio" formControlName="hora_inicio">
-          @if (eventoForm.get('hora_inicio')?.invalid && eventoForm.get('hora_inicio')?.touched) { <span class="error">La hora es obligatoria.</span> }
-        </label>
-        <label class="campo" for="hora_fin">Hora de fin <span class="ayuda">Opcional</span>
-          <input type="time" id="hora_fin" formControlName="hora_fin">
-        </label>
+        <!-- Gira: fechas -->
+        @if (tipo === 'gira') {
+          <div class="campo ancho-completo">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <span>Fechas de la gira <span class="ayuda">({{ fechas.length }})</span></span>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" class="boton boton-borde boton-pequeno" (click)="pegando.set(!pegando())">
+                  {{ pegando() ? 'Cerrar' : 'Pegar varias fechas' }}
+                </button>
+                <button type="button" class="boton boton-borde boton-pequeno" (click)="ordenarFechas()">Ordenar por fecha</button>
+              </div>
+            </div>
 
-        <label class="campo ancho-completo" for="ubicacion">Dónde
-          <input type="text" id="ubicacion" formControlName="ubicacion" placeholder="Ej.: Casal de la Verneda, Barcelona">
-          @if (eventoForm.get('ubicacion')?.invalid && eventoForm.get('ubicacion')?.touched) { <span class="error">El lugar es obligatorio.</span> }
-        </label>
+            @if (pegando()) {
+              <div class="pegar">
+                <label for="pegar-texto" class="font-semibold">Una fecha por línea: fecha; hora; lugar; ciudad; enlace de entradas</label>
+                <span class="ayuda">La hora y el enlace son opcionales. También vale separar con tabuladores (copiando de una hoja de cálculo) o con « | ».</span>
+                <textarea id="pegar-texto" #pegarTexto rows="5"
+                          placeholder="12/03/2027; 21:00; Sala Apolo; Barcelona; https://…&#10;14/03/2027; 21:00; La Riviera; Madrid"></textarea>
+                @for (err of erroresPegar(); track $index) { <span class="error">{{ err }}</span> }
+                <button type="button" class="boton boton-oscuro boton-pequeno self-start" (click)="pegar(pegarTexto.value)">Añadir estas fechas</button>
+              </div>
+            }
+
+            <div class="tabla-fechas" formArrayName="fechas">
+              <div class="cabecera-fechas" aria-hidden="true">
+                <span>Fecha</span><span>Hora</span><span>Lugar</span><span>Ciudad</span><span>Entradas</span><span></span>
+              </div>
+              @for (f of fechas.controls; track f; let i = $index) {
+                <div class="fila-fecha" [formGroupName]="i">
+                  <label class="campo"><span class="solo-lector">Fecha {{ i + 1 }}</span>
+                    <input type="date" formControlName="fecha" [attr.aria-label]="'Fecha ' + (i + 1)">
+                  </label>
+                  <label class="campo"><span class="solo-lector">Hora {{ i + 1 }}</span>
+                    <input type="time" formControlName="hora">
+                  </label>
+                  <label class="campo"><span class="solo-lector">Lugar {{ i + 1 }}</span>
+                    <input type="text" formControlName="lugar" placeholder="Sala, teatro…">
+                  </label>
+                  <label class="campo"><span class="solo-lector">Ciudad {{ i + 1 }}</span>
+                    <input type="text" formControlName="ciudad" placeholder="Ciudad">
+                  </label>
+                  <label class="campo"><span class="solo-lector">Enlace de entradas {{ i + 1 }}</span>
+                    <input type="url" formControlName="url_entradas" placeholder="https://…">
+                  </label>
+                  <div class="acciones-fecha">
+                    <button type="button" class="icono-accion" (click)="duplicarFecha(i)" [attr.aria-label]="'Duplicar la fecha ' + (i + 1)" title="Duplicar">⧉</button>
+                    <button type="button" class="icono-accion peligro" (click)="quitarFecha(i)" [attr.aria-label]="'Quitar la fecha ' + (i + 1)" title="Quitar">×</button>
+                  </div>
+                  @if (f.invalid && f.touched) {
+                    <span class="error col-span-full">
+                      @if (f.get('fecha')?.invalid) { Falta la fecha. }
+                      @if (f.get('lugar')?.invalid) { Falta el lugar. }
+                      @if (f.get('url_entradas')?.invalid) { El enlace debe empezar por https://. }
+                    </span>
+                  }
+                </div>
+              }
+            </div>
+            <button type="button" class="boton boton-borde boton-pequeno self-start mt-1" (click)="anadirFecha()">
+              <span aria-hidden="true">+</span> Añadir fecha
+            </button>
+            @if (fechas.invalid && fechas.touched && !fechas.length) { <span class="error">Añade al menos una fecha.</span> }
+          </div>
+          <label class="campo ancho-completo" for="ubicacion">Resumen de lugares <span class="ayuda">Opcional. Si lo dejas vacío, se escribe solo con las ciudades (p. ej. «Madrid, Barcelona y Valencia»)</span>
+            <input type="text" id="ubicacion" formControlName="ubicacion">
+          </label>
+        }
 
         <label class="campo ancho-completo" for="descripcion">Descripción
           <textarea id="descripcion" formControlName="descripcion" rows="4"></textarea>
@@ -52,7 +148,7 @@
           @if (eventoForm.get('entrada')?.invalid && eventoForm.get('entrada')?.touched) { <span class="error">Indica si la entrada es gratuita o de pago.</span> }
         </label>
         @if (eventoForm.get('entrada')?.value === 'Pago') {
-          <label class="campo" for="precio">Precio (€)
+          <label class="campo" for="precio">Precio (€) @if (tipo === 'gira') { <span class="ayuda">Desde</span> }
             <input type="number" id="precio" formControlName="precio" min="0" step="0.5">
             @if (eventoForm.get('precio')?.invalid && eventoForm.get('precio')?.touched) { <span class="error">Indica el precio.</span> }
           </label>
@@ -75,21 +171,21 @@
         <label class="campo ancho-completo" for="photo">Cartel o imagen
           <input id="photo" type="file" accept="image/*" (change)="onFileSelected($event)">
           <span class="ayuda">
-            @if (eventoEditando?.photo) { Si no eliges otra, se mantiene la actual. }
+            @if (e !== 'nuevo' && e.photo) { Si no eliges otra, se mantiene la actual. }
             Mejor en vertical (4:5).
           </span>
         </label>
       </div>
       <footer>
-        <button type="button" class="boton boton-borde" (click)="limpiarFormulario()">Cancelar</button>
-        <button type="submit" class="boton boton-primario">Guardar</button>
+        <button type="button" class="boton boton-borde" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="boton boton-primario" [disabled]="guardando()">{{ guardando() ? 'Guardando…' : 'Guardar' }}</button>
       </footer>
     </form>
   }
 
-  <h2 class="antetitulo text-muted-foreground m-0 mb-3">{{ eventos.length }} eventos</h2>
+  <h2 class="antetitulo text-muted-foreground m-0 mb-3">{{ eventos().length }} eventos</h2>
   <ul class="lista-admin m-0 p-0 list-none">
-    @for (evento of eventos; track evento.id_evento) {
+    @for (evento of eventos(); track evento.id_evento) {
       <li class="fila-admin" [class.opacity-70]="esPasado(evento)">
         @if (imagen(evento); as img) {
           <img [src]="img" alt="" class="miniatura-admin" loading="lazy">
@@ -99,12 +195,15 @@
         <div class="flex flex-col gap-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2 font-display text-sm">
             <span class="w-3.5 h-3.5 border-[1.5px] border-border" [style.background]="fondoColor(evento.color)" aria-hidden="true"></span>
+            <span class="etiqueta">{{ tipoTexto(evento) }}@if (esTipo(evento, 'gira')) { · {{ numeroFechas(evento) }} fechas}</span>
             <strong>{{ fecha(evento.fecha) | date: "d 'de' MMMM 'de' y" }}</strong>
-            @if (evento.fecha_fin && evento.fecha_fin !== evento.fecha) { <span>— {{ fecha(evento.fecha_fin) | date: "d 'de' MMMM" }}</span> }
-            @if (esPasado(evento)) { <span class="etiqueta etiqueta-gris">Pasado</span> } @else { <span class="etiqueta etiqueta-amarilla">Próximo</span> }
+            @if (evento.fecha_fin && evento.fecha_fin !== evento.fecha) { <span>— {{ fecha(evento.fecha_fin) | date: "d 'de' MMMM 'de' y" }}</span> }
+            @if (esPasado(evento)) { <span class="etiqueta etiqueta-gris">Pasado</span> } @else { <span class="etiqueta etiqueta-amarilla">{{ esTipo(evento, 'temporada') ? 'Abierta o próxima' : 'Próximo' }}</span> }
           </div>
           <strong class="font-display text-xl leading-tight">{{ evento.titulo }}</strong>
-          <span class="font-display text-sm text-muted-foreground">{{ evento.ubicacion }} · {{ evento.entrada === 'Pago' ? 'De pago' : 'Gratuita' }}@if (evento.precio) { ({{ evento.precio }} €)}</span>
+          <span class="font-display text-sm text-muted-foreground">
+            {{ evento.ubicacion }} · {{ evento.entrada === 'Pago' ? 'De pago' : 'Gratuita' }}@if (evento.precio) { ({{ evento.precio }} €)}@if (evento.horario) { · {{ evento.horario }}}
+          </span>
         </div>
         <div class="acciones">
           <button type="button" class="boton boton-oscuro boton-pequeno" (click)="editarEvento(evento)">Editar</button>

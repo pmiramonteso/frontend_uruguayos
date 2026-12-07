@@ -1,5 +1,31 @@
 :host { display: block; }
 
+/* Tipo de evento: tres tarjetas planas con su explicación; la elegida, en amarillo */
+.tipos {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.5rem;
+}
+@media (min-width: 900px) {
+  .tipos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.tipo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  cursor: pointer;
+  font-weight: 400;
+}
+.tipo strong { font-size: 1.0625rem; }
+.tipo span { font-size: 0.875rem; line-height: 1.35; color: var(--color-muted-foreground); }
+.tipo:hover { background: var(--color-muted); }
+.tipo.activo { background: var(--color-accent); border-left-width: 6px; }
+.tipo.activo span { color: var(--color-foreground); }
+.tipo:focus-within { outline: 3px solid var(--color-secondary); outline-offset: 2px; }
+
 /* Botones de color del evento: muestra + nombre; el elegido, en negro */
 .color {
   display: inline-flex;
@@ -20,3 +46,64 @@
   border: 1.5px solid var(--color-border);
 }
 .color[aria-pressed='true'] .muestra { border-color: var(--color-background); }
+
+/* Pegar varias fechas */
+.pegar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1.5px dashed var(--color-border);
+  background: var(--color-muted);
+  font-weight: 400;
+}
+.pegar textarea {
+  font: 400 0.9375rem/1.5 ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  padding: 0.75rem;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+/* Tabla de fechas de la gira: una fila por fecha; en móvil, cada fecha en bloque */
+.tabla-fechas {
+  display: flex;
+  flex-direction: column;
+  border-top: 1.5px solid var(--color-border);
+}
+.cabecera-fechas, .fila-fecha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  align-items: start;
+}
+.cabecera-fechas { display: none; }
+.fila-fecha {
+  padding: 0.75rem 0;
+  border-bottom: 1.5px solid var(--color-border);
+  font-weight: 400;
+}
+.fila-fecha .campo input { padding: 0.55rem 0.625rem; font-size: 0.9375rem; }
+@media (min-width: 1100px) {
+  .cabecera-fechas, .fila-fecha { grid-template-columns: 150px 105px minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr) 88px; }
+  .cabecera-fechas {
+    display: grid;
+    padding: 0.5rem 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+  }
+}
+.acciones-fecha { display: flex; gap: 0.25rem; }
+.icono-accion {
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  font-size: 1.125rem;
+  cursor: pointer;
+}
+.icono-accion:hover { background: var(--color-accent); }
+.icono-accion.peligro { color: var(--color-primary); }
+.icono-accion.peligro:hover { background: var(--color-primary); color: var(--color-primary-foreground); }

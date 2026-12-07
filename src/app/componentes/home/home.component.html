@@ -192,10 +192,18 @@
             <article class="flex flex-col gap-2.5 min-w-0">
               <img [src]="e.photo" [alt]="'Cartel: ' + e.titulo" loading="lazy" decoding="async" width="400" height="500"
                    class="block w-full aspect-[4/5] object-cover bg-muted">
-              <p class="m-0 flex gap-2.5 items-baseline font-display">
-                <span class="font-extrabold text-[2.125rem] leading-none text-primary">{{ e.fecha | date: 'd' }}</span>
-                <span class="antetitulo !text-[0.8125rem]">{{ e.fecha | date: 'MMM y' }}</span>
+              <p class="m-0 flex flex-wrap gap-x-2.5 items-baseline font-display">
+                @if (enCurso(e)) {
+                  <span class="antetitulo !text-[0.8125rem]">Hasta el</span>
+                  <span class="font-extrabold text-[2.125rem] leading-none text-primary">{{ dia(e.fecha_fin) | date: 'd' }}</span>
+                  <span class="antetitulo !text-[0.8125rem]">{{ dia(e.fecha_fin) | date: 'MMM y' }}</span>
+                } @else {
+                  <span class="font-extrabold text-[2.125rem] leading-none text-primary">{{ dia(fechaPortada(e)) | date: 'd' }}</span>
+                  <span class="antetitulo !text-[0.8125rem]">{{ dia(fechaPortada(e)) | date: 'MMM y' }}</span>
+                }
               </p>
+              @if (e.tipo === 'gira') { <span class="categoria">Gira · {{ e.fechas?.length }} fechas</span> }
+              @if (e.tipo === 'temporada') { <span class="categoria" style="--marca: var(--color-amarillo)">{{ enCurso(e) ? 'En curso' : 'Temporada' }}</span> }
               <h3 class="m-0 font-display font-bold text-lg lg:text-xl leading-tight">{{ e.titulo }}</h3>
               <p class="m-0 font-display text-sm text-muted-foreground line-clamp-2">{{ e.ubicacion }}</p>
             </article>

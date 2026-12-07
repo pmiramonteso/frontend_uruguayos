@@ -1,6 +1,7 @@
 import { Blog } from '../../interface/blog';
 import { Evento } from '../../interface/evento';
 import { Negocio } from '../../interface/negocio';
+import { clasificar } from '../calendario/agenda.datos';
 
 // Funciones puras que preparan los datos de la API para la portada (probadas en home.datos.spec.ts)
 
@@ -41,19 +42,16 @@ export interface AgendaPortada {
 }
 
 /**
- * Los próximos eventos (los que no han terminado), del más cercano al más lejano.
- * Si no hay ninguno, los últimos que pasaron, del más reciente al más antiguo.
+ * Lo que está pasando o va a pasar: primero las temporadas abiertas (exposiciones…), luego lo que
+ * viene por fecha (en las giras, su próxima fecha). Si no hay nada, los últimos que pasaron.
  */
-export function agendaPortada(eventos: Evento[], hoy = hoyISO(), cuantos = 4): AgendaPortada {
-  const fin = (e: Evento) => (e.fecha_fin || e.fecha).slice(0, 10);
-  const proximos = eventos
-    .filter(e => fin(e) >= hoy)
-    .sort((a, b) => a.fecha.localeCompare(b.fecha));
-  if (proximos.length) {
-    return { eventos: proximos.slice(0, cuantos), proximos: true };
+export function agendaPortada<T extends Evento>(eventos: T[], hoy = hoyISO(), cuantos = 4): AgendaPortada {
+  const { enCurso, proximas, pasadas } = clasificar(eventos, hoy);
+  const vigentes = [...enCurso, ...proximas];
+  if (vigentes.length) {
+    return { eventos: vigentes.slice(0, cuantos), proximos: true };
   }
-  const pasados = [...eventos].sort((a, b) => b.fecha.localeCompare(a.fecha));
-  return { eventos: pasados.slice(0, cuantos), proximos: false };
+  return { eventos: pasadas.slice(0, cuantos), proximos: false };
 }
 
 const PLURALES: Record<string, [string, string]> = {

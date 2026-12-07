@@ -12,6 +12,7 @@ import { IconoComponent } from '../icono/icono.component';
 import { environment } from '../../environments/environment';
 import { hoyISO } from '../home/home.datos';
 import { colorEvento } from './colores-evento';
+import { clasificar, fechasDe, fechasPendientes, ocurrencias, proximaFecha, tipoDe } from './agenda.datos';
 
 export interface EventoAgenda extends Evento {
   indice: number;
@@ -40,18 +41,13 @@ export class CalendarioComponent {
   vistaCalendario = signal<'dayGridMonth' | 'dayGridWeek'>('dayGridMonth');
   pasadosVisibles = signal(6);
 
-  private hoy = hoyISO();
-  private fin = (e: Evento) => (e.fecha_fin || e.fecha).slice(0, 10);
+  readonly hoy = hoyISO();
 
-  /** Eventos que aún no han terminado, del más cercano al más lejano. */
-  proximos = computed(() =>
-    this.eventos().filter(e => this.fin(e) >= this.hoy).sort((a, b) => a.fecha.localeCompare(b.fecha))
-  );
-
-  /** Eventos ya terminados, del más reciente al más antiguo. */
-  pasados = computed(() =>
-    this.eventos().filter(e => this.fin(e) < this.hoy).sort((a, b) => b.fecha.localeCompare(a.fecha))
-  );
+  /** Temporadas abiertas (exposiciones…), lo que viene (fechas únicas y giras) y lo que ya pasó */
+  private agenda = computed(() => clasificar(this.eventos(), this.hoy));
+  enCurso = computed(() => this.agenda().enCurso);
+  proximos = computed(() => this.agenda().proximas);
+  pasados = computed(() => this.agenda().pasadas);
 
   calendarOptions = computed<CalendarOptions>(() => ({
     locale: esLocale,
@@ -61,14 +57,15 @@ export class CalendarioComponent {
     showNonCurrentDates: false,
     fixedWeekCount: false,
     height: 'auto',
-    events: this.eventos().map(e => {
-      const color = colorEvento(e.color);
+    // Cada fecha de una gira en su día; las temporadas no (van aparte, «En curso»)
+    events: ocurrencias(this.eventos()).map((o, n) => {
+      const color = colorEvento(o.evento.color);
       return {
-        id: String(e.indice),
-        title: e.titulo,
-        start: e.fecha,
+        id: `${o.evento.indice}-${n}`,
+        title: o.titulo,
+        start: o.fecha,
         // FullCalendar toma el final como exclusivo: se suma un día para incluir el último
-        end: e.fecha_fin ? this.sumarDia(e.fecha_fin) : undefined,
+        end: o.fin ? this.sumarDia(o.fin) : undefined,
         allDay: true,
         backgroundColor: color.fondo,
         borderColor: 'var(--color-negro)',
@@ -77,7 +74,7 @@ export class CalendarioComponent {
     }),
     eventClick: (info: EventClickArg) => {
       info.jsEvent.preventDefault();
-      this.seleccionado.set(this.eventos()[Number(info.event.id)] ?? null);
+      this.seleccionado.set(this.eventos()[Number(info.event.id.split('-')[0])] ?? null);
     },
     datesSet: (info: DatesSetArg) => {
       const t = info.view.title;
@@ -128,6 +125,14 @@ export class CalendarioComponent {
     this.vistaCalendario.set(v);
     this.api()?.changeView(v);
   }
+
+  // ---------- Presentación según el tipo ----------
+  esTipo(e: Evento, tipo: 'unico' | 'temporada' | 'gira'): boolean { return tipoDe(e) === tipo; }
+  fechasGira(e: Evento) { return fechasDe(e); }
+  proxima(e: Evento) { return proximaFecha(e, this.hoy); }
+  pendientes(e: Evento): number { return fechasPendientes(e, this.hoy); }
+  /** Fecha que se muestra en el bloque de la fila: la próxima de una gira; la suya en los demás. */
+  fechaFila(e: Evento): string { return tipoDe(e) === 'gira' ? (proximaFecha(e, this.hoy)?.fecha ?? e.fecha) : e.fecha; }
 
   verMasPasados(): void {
     this.pasadosVisibles.update(n => n + 6);

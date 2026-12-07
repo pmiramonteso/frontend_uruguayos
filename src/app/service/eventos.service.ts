@@ -39,9 +39,10 @@ export class EventosService {
     );
   }
 
-actualizarEvento(evento: Evento): Observable<Evento> {
+  /** Como al crear: multipart, para poder cambiar la foto y enviar las fechas de una gira (en JSON) */
+  actualizarEvento(id: number, eventoData: FormData): Observable<Evento> {
     const headers = this.getAuthHeaders();
-    return this.http.patch<Evento>(`${this.apiUrl}/${evento.id_evento}`, evento, { headers }).pipe(
+    return this.http.patch<Evento>(`${this.apiUrl}/${id}`, eventoData, { headers }).pipe(
       tap(response => {
         console.log('Respuesta de la API al actualizar evento:', response);
       }),
