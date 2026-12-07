@@ -155,22 +155,43 @@ for (const [ruta, p] of Object.entries(paginas)) {
   }
   if (ruta === 'calendario') {
     try {
-      const eventos = (await leer('/api/eventos')).filter(e => (e.fecha_fin || e.fecha).slice(0, 10) >= hoy);
+      // Un Event de Schema.org por cada actuación futura: las giras, una por fecha (con su lugar y
+      // entradas); las temporadas (exposiciones), una con su inicio y su fin
+      const eventos = await leer('/api/eventos');
+      const comun = e => ({
+        description: textoPlano(e.descripcion),
+        eventStatus: 'https://schema.org/EventScheduled',
+        eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+        ...(e.photo ? { image: `${SITIO}/assets/img/${e.photo}` } : {}),
+        isAccessibleForFree: e.entrada !== 'Pago',
+        organizer: { '@id': organizacion['@id'] },
+      });
+      const oferta = (e, url) => (e.precio || url)
+        ? { offers: { '@type': 'Offer', ...(e.precio ? { price: String(e.precio), priceCurrency: 'EUR' } : {}), url: url || `${SITIO}/calendario` } }
+        : {};
       for (const e of eventos) {
+        const tipo = e.tipo || 'unico';
+        if (tipo === 'gira') {
+          for (const f of (e.fechas ?? []).filter(f => f.fecha >= hoy)) {
+            datos.push({
+              '@context': 'https://schema.org', '@type': 'Event', ...comun(e),
+              name: f.ciudad ? `${e.titulo} — ${f.ciudad}` : e.titulo,
+              startDate: f.hora ? `${f.fecha}T${f.hora}` : f.fecha,
+              location: { '@type': 'Place', name: f.lugar, address: [f.lugar, f.ciudad].filter(Boolean).join(', ') },
+              ...oferta(e, f.url_entradas),
+            });
+          }
+          continue;
+        }
+        if ((e.fecha_fin || e.fecha).slice(0, 10) < hoy) continue;
+        const inicio = e.fecha.slice(0, 10);
         datos.push({
-          '@context': 'https://schema.org',
-          '@type': 'Event',
+          '@context': 'https://schema.org', '@type': 'Event', ...comun(e),
           name: e.titulo,
-          description: textoPlano(e.descripcion),
-          startDate: e.hora_inicio ? `${e.fecha.slice(0, 10)}T${e.hora_inicio.slice(0, 5)}` : e.fecha.slice(0, 10),
+          startDate: tipo === 'unico' && e.hora_inicio ? `${inicio}T${e.hora_inicio.slice(0, 5)}` : inicio,
           ...(e.fecha_fin ? { endDate: e.fecha_fin.slice(0, 10) } : {}),
-          eventStatus: 'https://schema.org/EventScheduled',
-          eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
           location: { '@type': 'Place', name: e.ubicacion, address: e.ubicacion },
-          ...(e.photo ? { image: `${SITIO}/assets/img/${e.photo}` } : {}),
-          isAccessibleForFree: e.entrada !== 'Pago',
-          ...(e.precio ? { offers: { '@type': 'Offer', price: String(e.precio), priceCurrency: 'EUR', url: `${SITIO}/calendario` } } : {}),
-          organizer: { '@id': organizacion['@id'] },
+          ...oferta(e),
         });
       }
     } catch (err) {

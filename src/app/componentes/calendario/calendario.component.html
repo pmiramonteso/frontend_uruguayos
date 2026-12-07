@@ -16,7 +16,7 @@
 </section>
 
 <!-- Aviso cuando no hay eventos próximos -->
-@if (!cargando() && !proximos().length) {
+@if (!cargando() && !proximos().length && !enCurso().length) {
   <section class="bg-accent border-b-[1.5px] border-border">
     <div class="contenedor py-8 lg:py-9 flex flex-wrap items-center justify-between gap-x-12 gap-y-5">
       <div class="flex items-center gap-5 lg:gap-6">
@@ -27,6 +27,27 @@
         </div>
       </div>
       <a href="https://www.instagram.com/uruguayosenespanya" target="_blank" rel="noopener" class="boton boton-oscuro w-full sm:w-auto">Proponer un evento</a>
+    </div>
+  </section>
+}
+
+<!-- Temporadas abiertas (exposiciones…): aparte, sin llenar el calendario día a día -->
+@if (enCurso().length) {
+  <section class="border-b-[1.5px] border-border bg-muted" aria-labelledby="titulo-en-curso">
+    <div class="contenedor py-8 lg:py-10 flex flex-col gap-5">
+      <h2 id="titulo-en-curso" class="antetitulo text-muted-foreground m-0">En curso</h2>
+      <div class="en-curso">
+        @for (e of enCurso(); track e.indice) {
+          <button type="button" class="temporada" (click)="abrir(e)">
+            <img [src]="e.imagen" [alt]="'Cartel: ' + e.titulo" loading="lazy" width="96" height="120">
+            <span class="flex flex-col gap-1.5 min-w-0 text-left">
+              <span class="etiqueta etiqueta-amarilla self-start">Hasta el {{ fecha(e.fecha_fin) | date: "d 'de' MMMM" }}</span>
+              <strong class="font-display text-xl leading-tight">{{ e.titulo }}</strong>
+              <span class="font-display text-sm text-muted-foreground">{{ e.ubicacion }}@if (e.horario) { · {{ e.horario }}}</span>
+            </span>
+          </button>
+        }
+      </div>
     </div>
   </section>
 }
@@ -86,21 +107,32 @@
   <article class="fila">
     <button type="button" class="fila-boton" (click)="abrir(e)" [attr.aria-label]="'Ver detalles: ' + e.titulo"></button>
     <div class="fila-fecha">
-      <span class="font-display font-extrabold text-[2.75rem] lg:text-[3.5rem] leading-[0.9]">{{ fecha(e.fecha) | date: 'd' }}</span>
-      <span class="antetitulo !text-[0.8125rem]">{{ fecha(e.fecha) | date: 'MMM y' }}</span>
+      @if (esTipo(e, 'temporada')) { <span class="antetitulo !text-[0.75rem]">Desde</span> }
+      <span class="font-display font-extrabold text-[2.75rem] lg:text-[3.5rem] leading-[0.9]">{{ fecha(fechaFila(e)) | date: 'd' }}</span>
+      <span class="antetitulo !text-[0.8125rem]">{{ fecha(fechaFila(e)) | date: 'MMM y' }}</span>
+      @if (esTipo(e, 'gira') && fechasGira(e).length > 1) {
+        <span class="font-display text-[0.8125rem] font-semibold mt-1">{{ pendientes(e) > 1 ? '+' + (pendientes(e) - 1) + ' fechas' : fechasGira(e).length + ' fechas' }}</span>
+      }
     </div>
     <img [src]="e.imagen" [alt]="'Cartel: ' + e.titulo" loading="lazy" decoding="async" width="120" height="150" class="fila-cartel">
     <div class="fila-texto">
+      @if (!esTipo(e, 'unico')) { <span class="categoria" [style.--marca]="esTipo(e, 'gira') ? 'var(--color-rojo)' : 'var(--color-amarillo)'">{{ esTipo(e, 'gira') ? 'Gira · ' + fechasGira(e).length + ' fechas' : 'Temporada' }}</span> }
       <h3 class="m-0 font-display font-bold text-[1.375rem] lg:text-[1.875rem] leading-[1.05] tracking-[-0.02em]">{{ e.titulo }}</h3>
       @if (e.descripcion) {
         <p class="m-0 font-lectura text-[1.0625rem] lg:text-lg leading-snug text-muted-foreground line-clamp-2">{{ e.descripcion }}</p>
       }
     </div>
     <div class="fila-lugar">
-      <span class="antetitulo !text-xs text-muted-foreground">Dónde</span>
-      <strong class="leading-tight">{{ e.ubicacion }}</strong>
-      @if (e.fecha_fin && e.fecha_fin !== e.fecha) {
-        <span class="text-muted-foreground">Hasta el {{ fecha(e.fecha_fin) | date: "d 'de' MMMM" }}</span>
+      @if (esTipo(e, 'gira') && proxima(e); as p) {
+        <span class="antetitulo !text-xs text-muted-foreground">{{ pendientes(e) ? 'Próxima fecha' : 'Última fecha' }}</span>
+        <strong class="leading-tight">{{ p.lugar }}@if (p.ciudad) {, {{ p.ciudad }}}</strong>
+        <span class="text-muted-foreground">{{ e.ubicacion }}</span>
+      } @else {
+        <span class="antetitulo !text-xs text-muted-foreground">Dónde</span>
+        <strong class="leading-tight">{{ e.ubicacion }}</strong>
+        @if (e.fecha_fin && e.fecha_fin !== e.fecha) {
+          <span class="text-muted-foreground">Hasta el {{ fecha(e.fecha_fin) | date: "d 'de' MMMM" }}</span>
+        }
       }
     </div>
   </article>
@@ -116,8 +148,8 @@
       <img [src]="e.imagen" [alt]="'Cartel: ' + e.titulo" class="modal-cartel">
       <div class="p-6 lg:p-8 flex flex-col gap-4 min-w-0">
         <div class="flex items-stretch self-start border-[1.5px] border-border font-display">
-          <span class="bg-accent px-3 py-1.5 font-extrabold text-[2rem] leading-none flex items-center">{{ fecha(e.fecha) | date: 'd' }}</span>
-          <span class="px-3 py-1.5 antetitulo !text-xs flex items-center">{{ fecha(e.fecha) | date: 'MMM y' }}</span>
+          <span class="bg-accent px-3 py-1.5 font-extrabold text-[2rem] leading-none flex items-center">{{ fecha(fechaFila(e)) | date: 'd' }}</span>
+          <span class="px-3 py-1.5 antetitulo !text-xs flex items-center">{{ fecha(fechaFila(e)) | date: 'MMM y' }}</span>
         </div>
         <h2 id="titulo-evento" class="m-0 font-display font-extrabold text-[2rem] leading-none tracking-[-0.03em]">{{ e.titulo }}</h2>
         @if (e.descripcion) {
@@ -126,24 +158,52 @@
         <dl class="datos m-0 font-display text-[0.9375rem]">
           <dt>Cuándo</dt>
           <dd>
-            {{ fecha(e.fecha) | date: "EEEE d 'de' MMMM 'de' y" }}
-            @if (e.fecha_fin && e.fecha_fin !== e.fecha) { — {{ fecha(e.fecha_fin) | date: "d 'de' MMMM" }} }
+            @if (esTipo(e, 'temporada')) {
+              Del {{ fecha(e.fecha) | date: "d 'de' MMMM" }} al {{ fecha(e.fecha_fin) | date: "d 'de' MMMM 'de' y" }}
+            } @else if (esTipo(e, 'gira')) {
+              {{ fechasGira(e).length }} fechas, del {{ fecha(e.fecha) | date: "d 'de' MMMM" }} al {{ fecha(e.fecha_fin || e.fecha) | date: "d 'de' MMMM 'de' y" }}
+            } @else {
+              {{ fecha(e.fecha) | date: "EEEE d 'de' MMMM 'de' y" }}
+              @if (e.fecha_fin && e.fecha_fin !== e.fecha) { — {{ fecha(e.fecha_fin) | date: "d 'de' MMMM" }} }
+            }
           </dd>
-          @if (e.hora_inicio) {
+          @if (e.horario) {
+            <dt>Horario</dt>
+            <dd>{{ e.horario }}</dd>
+          }
+          @if (e.hora_inicio && !esTipo(e, 'gira')) {
             <dt>Hora</dt>
             <dd>{{ e.hora_inicio.slice(0, 5) }}@if (e.hora_fin) { – {{ e.hora_fin.slice(0, 5) }}}</dd>
           }
-          <dt>Dónde</dt>
-          <dd>{{ e.ubicacion }}</dd>
+          @if (!esTipo(e, 'gira')) {
+            <dt>Dónde</dt>
+            <dd>{{ e.ubicacion }}</dd>
+          }
           @if (e.entrada) {
             <dt>Entrada</dt>
             <dd>{{ e.entrada }}</dd>
           }
           @if (e.precio) {
             <dt>Precio</dt>
-            <dd>{{ e.precio | currency: 'EUR' }}</dd>
+            <dd>@if (esTipo(e, 'gira')) { Desde }{{ e.precio | currency: 'EUR' }}</dd>
           }
         </dl>
+        @if (esTipo(e, 'gira')) {
+          <h3 class="antetitulo text-muted-foreground m-0 mt-2">Fechas</h3>
+          <ol class="fechas-gira m-0 p-0 list-none">
+            @for (f of fechasGira(e); track $index) {
+              <li [class.pasada]="f.fecha < hoy">
+                <span class="dia">{{ fecha(f.fecha) | date: "EEE d MMM" }}@if (f.hora) {<br><span class="font-normal">{{ f.hora }} h</span>}</span>
+                <span class="min-w-0"><strong>{{ f.ciudad || f.lugar }}</strong>@if (f.ciudad) {<br><span class="text-muted-foreground">{{ f.lugar }}</span>}</span>
+                @if (f.url_entradas && f.fecha >= hoy) {
+                  <a [href]="f.url_entradas" target="_blank" rel="noopener" class="boton boton-primario boton-pequeno">Entradas</a>
+                } @else if (f.fecha < hoy) {
+                  <span class="etiqueta etiqueta-gris">Pasada</span>
+                }
+              </li>
+            }
+          </ol>
+        }
       </div>
     </div>
   </div>

@@ -11,7 +11,9 @@ import { RegistroComponent } from '../user/registro/registro.component';
 import { IconoComponent } from '../icono/icono.component';
 import { FondoConstructivoComponent } from '../fondo-constructivo/fondo-constructivo.component';
 import { environment } from '../../environments/environment';
-import { AgendaPortada, CuentaCategoria, agendaPortada, entradilla, negociosPorCategoria, nombreCategoria, notasRecientes } from './home.datos';
+import { Evento } from '../../interface/evento';
+import { proximaFecha, tipoDe } from '../calendario/agenda.datos';
+import { AgendaPortada, CuentaCategoria, agendaPortada, hoyISO, entradilla, negociosPorCategoria, nombreCategoria, notasRecientes } from './home.datos';
 
 interface NotaPortada extends Blog {
   imagen: string;
@@ -81,6 +83,15 @@ export class HomeComponent implements OnInit {
       error: err => console.error('Error al obtener los negocios', err),
     });
   }
+
+  // ---------- Agenda según el tipo de evento ----------
+  private readonly hoy = hoyISO();
+  /** Temporada (exposición…) abierta hoy */
+  enCurso(e: Evento): boolean { return tipoDe(e) === 'temporada' && e.fecha.slice(0, 10) <= this.hoy; }
+  /** La fecha que se muestra: la próxima en una gira; la suya en los demás */
+  fechaPortada(e: Evento): string { return tipoDe(e) === 'gira' ? (proximaFecha(e, this.hoy)?.fecha ?? e.fecha) : e.fecha; }
+  /** Fecha AAAA-MM-DD al mediodía, para que la zona horaria no cambie el día */
+  dia(valor: string | null | undefined): Date | null { return valor ? new Date(valor.slice(0, 10) + 'T12:00:00') : null; }
 
   openModal(): void {
     this.showModal.set('registro');

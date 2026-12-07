@@ -204,3 +204,49 @@
   .calendario ::ng-deep .fc .fc-daygrid-day-frame { min-height: 64px; }
   .calendario ::ng-deep .fc .fc-event { font-size: 0.6875rem; padding: 1px 3px !important; }
 }
+
+/* «En curso»: temporadas (exposiciones…) en tarjetas planas, fuera del calendario */
+.en-curso {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+@media (min-width: 768px) {
+  .en-curso { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .en-curso { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.temporada {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 0.875rem;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-foreground);
+  cursor: pointer;
+  text-align: left;
+}
+.temporada:hover { background: var(--color-accent); }
+.temporada img {
+  width: 72px;
+  height: 90px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid var(--color-border);
+  background: var(--color-muted);
+}
+
+/* Fechas de una gira en la ficha */
+.fechas-gira { border-top: 1.5px solid var(--color-border); font-family: var(--font-display); font-size: 0.9375rem; }
+.fechas-gira li {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.625rem 0;
+  border-bottom: 1.5px solid var(--color-border);
+}
+.fechas-gira .dia { font-weight: 700; text-transform: capitalize; line-height: 1.2; }
+.fechas-gira li.pasada { opacity: 0.55; }

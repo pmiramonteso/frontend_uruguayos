@@ -61,6 +61,15 @@ describe('agendaPortada', () => {
     expect(a.proximos).toBe(false);
     expect(a.eventos.map(e => e.titulo)).toEqual(['Lejano', 'Cercano', 'Gira en curso', 'Pasado']);
   });
+
+  it('pone primero las temporadas abiertas y ordena las giras por su próxima fecha', () => {
+    const expo: Evento = { ...evento('Expo', '2026-10-01', '2027-03-01'), tipo: 'temporada' };
+    const gira: Evento = { ...evento('Gira', '2026-11-01', '2027-01-20'), tipo: 'gira', fechas: [
+      { fecha: '2026-11-01', lugar: 'A' }, { fecha: '2027-01-20', lugar: 'B' },
+    ] };
+    const a = agendaPortada([...eventos, expo, gira], '2026-12-06');
+    expect(a.eventos.map(e => e.titulo)).toEqual(['Expo', 'Gira en curso', 'Cercano', 'Gira']);
+  });
 });
 
 describe('negociosPorCategoria', () => {
