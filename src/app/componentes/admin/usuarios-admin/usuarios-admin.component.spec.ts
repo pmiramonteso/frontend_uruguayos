@@ -17,6 +17,8 @@ describe('UsuariosAdminComponent', () => {
 
   beforeEach(async () => {
     // Sesión iniciada como Ana (id 1)
+    // Sesión de prueba: un token sin caducidad y el usuario (obtenerUsuario exige un token válido)
+    localStorage.setItem('token', 'cabecera.' + btoa('{}') + '.firma');
     localStorage.setItem('user', JSON.stringify({ id_user: 1, nombre: 'Ana', roles: ['admin'] }));
     await TestBed.configureTestingModule({
       imports: [UsuariosAdminComponent],
@@ -32,7 +34,7 @@ describe('UsuariosAdminComponent', () => {
     fixture.detectChanges();
   });
 
-  afterEach(() => localStorage.removeItem('user'));
+  afterEach(() => { localStorage.removeItem('user'); localStorage.removeItem('token'); });
 
   it('muestra la lista de usuarios', () => {
     expect(component.usuarios.length).toBe(2);

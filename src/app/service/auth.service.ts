@@ -4,6 +4,17 @@ import { Observable, map, catchError, BehaviorSubject, tap, throwError } from 'r
 import { environment } from '../environments/environment';
 import { Access } from '../interface/access';
 
+/** true si el JWT tiene fecha de caducidad (exp) y ya ha pasado. Un token que no se puede leer no se da por caducado: lo decide el backend. */
+export function tokenCaducado(token: string, ahora = Date.now()): boolean {
+  try {
+    const carga = token.replace(/^Bearer /, '').split('.')[1];
+    const json = JSON.parse(atob(carga.replace(/-/g, '+').replace(/_/g, '/')));
+    return typeof json.exp === 'number' && json.exp * 1000 <= ahora;
+  } catch {
+    return false;
+  }
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -83,9 +94,27 @@ export class AuthService {
   }
   
 
+  /**
+   * El token de sesión (o null si no hay o ha caducado). El backend lo firma con una validez de
+   * 2 horas: si ya ha caducado se cierra la sesión aquí, para que la web no siga actuando como si
+   * hubiera alguien dentro y cada guardado falle con «Token inválido o expirado».
+   */
   getToken(): string | null {
     const token = localStorage.getItem('token');
+    if (token && tokenCaducado(token)) {
+      this.cerrarSesionLocal();
+      return null;
+    }
     return token;
+  }
+
+  /** Borra la sesión guardada en el navegador (sin llamar al backend). */
+  cerrarSesionLocal(): void {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('isAdmin');
+    // Puede llamarse mientras se crea el servicio, antes de existir usuarioLogueado
+    this.usuarioLogueado?.next(null);
   }
 
   uploadPhoto(formData: FormData): Observable<any> {
@@ -110,6 +139,8 @@ export class AuthService {
   }
   
   obtenerUsuario(): any {
+    // Sin token válido no hay sesión, aunque quede el usuario guardado de una sesión caducada
+    if (!this.getToken()) return null;
     const usuarioStr = localStorage.getItem('user');
     try {
       const user = usuarioStr ? JSON.parse(usuarioStr) : null;
