@@ -11,6 +11,7 @@ import { Observable, catchError, throwError } from 'rxjs';
 import { AuthService } from '../service/auth.service';
 import { ModalService } from './modal.service';
 import { NotificacionesService } from './notificaciones.service';
+import { environment } from '../environments/environment';
 
 /**
  * Añade el token de sesión a las peticiones y, si el backend lo rechaza (401: token inválido o
@@ -27,7 +28,9 @@ export class AuthInterceptorService implements HttpInterceptor {
   private avisando = false;
 
   intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    const token = this.authService.getToken();
+    // El token solo va a la propia API, nunca a otros dominios
+    const aLaApi = req.url.startsWith(environment.endpoint) || !/^https?:\/\//.test(req.url);
+    const token = aLaApi ? this.authService.getToken() : null;
     const peticion = token
       ? req.clone({
           setHeaders: { Authorization: token.startsWith('Bearer ') ? token : `Bearer ${token}` },
