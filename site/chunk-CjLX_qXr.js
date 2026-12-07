@@ -1,1 +1,0 @@
-import"./chunk-CoU9awdX.js";import"./chunk-D7TTnVKH.js";import{t as P}from"./main-Q6BH3OQB.js";export{P as LoginComponent};
