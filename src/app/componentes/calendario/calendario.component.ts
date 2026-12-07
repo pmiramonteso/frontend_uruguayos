@@ -138,8 +138,17 @@ export class CalendarioComponent {
     this.pasadosVisibles.update(n => n + 6);
   }
 
+  /** Forma del cartel abierto: decide si va al lado (vertical) o arriba a todo lo ancho (horizontal) */
+  formaCartel = signal<'vertical' | 'horizontal'>('vertical');
+
   abrir(e: EventoAgenda): void {
+    this.formaCartel.set('vertical');
     this.seleccionado.set(e);
+  }
+
+  cartelCargado(img: HTMLImageElement): void {
+    // Cuadradas o más anchas que altas: arriba, para que no queden pequeñas en una columna estrecha
+    this.formaCartel.set(img.naturalWidth >= img.naturalHeight * 0.9 ? 'horizontal' : 'vertical');
   }
 
   cerrarModal(): void {

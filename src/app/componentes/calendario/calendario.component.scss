@@ -121,26 +121,50 @@
 @media (min-width: 768px) {
   .modal { grid-template-columns: 320px 1fr; }
 }
-/* El cartel se ve entero (sin recortar), sea vertical u horizontal */
+/* El cartel se ve entero, sin recortar. Detrás, la misma imagen desenfocada rellena el hueco,
+   así una foto pequeña o de otra proporción no queda flotando sobre un fondo liso. */
 .modal-cartel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 220px;
+  background: var(--color-muted);
+  border-bottom: 1.5px solid var(--color-border);
+}
+.modal-cartel::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: var(--cartel) center / cover no-repeat;
+  filter: blur(18px) saturate(1.1);
+  opacity: 0.55;
+}
+.modal-cartel img {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
   max-height: 60dvh;
   object-fit: contain;
-  background: var(--color-muted);
-  border-bottom: 1.5px solid var(--color-border);
 }
 @media (min-width: 768px) {
-  /* Columna del cartel a toda altura; la imagen se queda fija mientras se lee la ficha */
-  .modal-cartel {
+  .modal { grid-template-columns: 380px 1fr; }
+  /* Vertical: columna a la izquierda, a toda la altura de la ficha */
+  .modal:not(.horizontal) .modal-cartel {
+    align-items: flex-start;
+    border-bottom: 0;
+    border-right: 1.5px solid var(--color-border);
+  }
+  .modal:not(.horizontal) .modal-cartel img {
     position: sticky;
     top: 0;
-    align-self: start;
     max-height: calc(100dvh - 2rem - 3px);
-    border-bottom: 0;
   }
-  .modal { background: linear-gradient(to right, var(--color-muted) 320px, var(--color-border) 320px 321.5px, var(--color-surface) 321.5px); }
+  /* Horizontal o cuadrada: arriba, a todo lo ancho */
+  .modal.horizontal { grid-template-columns: 1fr; }
+  .modal.horizontal .modal-cartel img { max-height: 55dvh; }
 }
 .cerrar {
   position: absolute;
