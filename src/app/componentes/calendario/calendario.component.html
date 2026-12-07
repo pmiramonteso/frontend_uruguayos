@@ -141,11 +141,14 @@
 <!-- Detalle del evento -->
 @if (seleccionado(); as e) {
   <div class="fondo-modal" (click)="cerrarModal()">
-    <div role="dialog" aria-modal="true" aria-labelledby="titulo-evento" class="modal" (click)="$event.stopPropagation()">
+    <div role="dialog" aria-modal="true" aria-labelledby="titulo-evento" class="modal" [class.horizontal]="formaCartel() === 'horizontal'" (click)="$event.stopPropagation()">
       <button type="button" class="cerrar" aria-label="Cerrar" (click)="cerrarModal()">
         <app-icono nombre="cerrar" [tamano]="28" [trazo]="1.75" />
       </button>
-      <img [src]="e.imagen" [alt]="'Cartel: ' + e.titulo" class="modal-cartel">
+      <!-- Detrás, la misma imagen desenfocada rellena el hueco que deje el cartel -->
+      <div class="modal-cartel" [style.--cartel]="'url(&quot;' + e.imagen + '&quot;)'">
+        <img #cartel [src]="e.imagen" [alt]="'Cartel: ' + e.titulo" (load)="cartelCargado(cartel)">
+      </div>
       <div class="p-6 lg:p-8 flex flex-col gap-4 min-w-0">
         <div class="flex items-stretch self-start border-[1.5px] border-border font-display">
           <span class="bg-accent px-3 py-1.5 font-extrabold text-[2rem] leading-none flex items-center">{{ fecha(fechaFila(e)) | date: 'd' }}</span>
