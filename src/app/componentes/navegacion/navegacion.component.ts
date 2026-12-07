@@ -59,6 +59,21 @@ export class NavegacionComponent {
       if (usuario?.photo) {
         this.userImage = `${this.baseUrl}assets/img/${usuario.photo}`;
       }
+      // La sesión se ha cerrado desde fuera (token caducado): la cabecera vuelve a «Entrar / Unirse»
+      if (usuario === null && this.isLoggedIn) {
+        this.isLoggedIn = false;
+        this.isAdmin = false;
+        this.userName = '';
+        this.userImage = '/assets/img/avatar-IG.webp';
+      }
+    });
+
+    // Cuando alguien pide abrir el modal sin elegir cuál (el guard de las páginas privadas o la
+    // sesión caducada), se muestra el de entrar: si no, el ModalService se abría sin nada que mostrar
+    this.modalService.isModalOpen$.subscribe(abierto => {
+      if (abierto && this.showModal === 'none') {
+        this.showModal = 'login';
+      }
     });
   }
 
